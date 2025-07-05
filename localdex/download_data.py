@@ -24,7 +24,7 @@ class DataDownloader:
     then converts it to the format expected by LocalDex.
     """
     
-    def __init__(self, output_dir: str = "data"):
+    def __init__(self, output_dir: str = "localdex/data"):
         """
         Initialize the data downloader.
         
@@ -322,8 +322,7 @@ class DataDownloader:
         
         # Convert to LocalDex format
         item_data = {
-            "name": data["name"],
-            "generation": data["generation"]["name"].split("-")[-1]
+            "name": data["name"]
         }
         
         # Add descriptions
@@ -363,12 +362,13 @@ class DataDownloader:
         Download all data types.
         
         Args:
-            pokemon_limit: Limit for Pokemon downloads
-            move_limit: Limit for move downloads
-            ability_limit: Limit for ability downloads
-            item_limit: Limit for item downloads
+            pokemon_limit: Limit for Pokemon downloads (None for all)
+            move_limit: Limit for move downloads (None for all)
+            ability_limit: Limit for ability downloads (None for all)
+            item_limit: Limit for item downloads (None for all)
         """
         print("Starting data download...")
+        print("Note: When no limits are specified, all available data will be downloaded.")
         
         try:
             self.download_pokemon_data(pokemon_limit)
@@ -388,11 +388,11 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description="Download Pokemon data for LocalDex")
-    parser.add_argument("--output", default="data", help="Output directory")
-    parser.add_argument("--pokemon-limit", type=int, help="Limit number of Pokemon to download")
-    parser.add_argument("--move-limit", type=int, help="Limit number of moves to download")
-    parser.add_argument("--ability-limit", type=int, help="Limit number of abilities to download")
-    parser.add_argument("--item-limit", type=int, help="Limit number of items to download")
+    parser.add_argument("--output", default="localdex/data", help="Output directory")
+    parser.add_argument("--pokemon-limit", type=int, help="Limit number of Pokemon to download (default: all)")
+    parser.add_argument("--move-limit", type=int, help="Limit number of moves to download (default: all)")
+    parser.add_argument("--ability-limit", type=int, help="Limit number of abilities to download (default: all)")
+    parser.add_argument("--item-limit", type=int, help="Limit number of items to download (default: all)")
     parser.add_argument("--pokemon-only", action="store_true", help="Download only Pokemon data")
     parser.add_argument("--moves-only", action="store_true", help="Download only move data")
     parser.add_argument("--abilities-only", action="store_true", help="Download only ability data")
@@ -413,10 +413,10 @@ def main():
             downloader.download_item_data(args.item_limit)
         else:
             downloader.download_all_data(
-                pokemon_limit=args.pokemon_limit,
-                move_limit=args.move_limit,
-                ability_limit=args.ability_limit,
-                item_limit=args.item_limit
+                pokemon_limit=args.pokemon_limit or 99999,
+                move_limit=args.move_limit or 99999,
+                ability_limit=args.ability_limit or 99999,
+                item_limit=args.item_limit or 99999
             )
         
         print(f"Data saved to {args.output}")

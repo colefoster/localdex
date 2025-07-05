@@ -1,0 +1,132 @@
+name: Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-${{ matrix.python-version }}-
+          
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev]"
+        
+    - name: Run linting
+      run: |
+        black --check .
+        isort --check-only .
+        flake8 .
+        
+    - name: Run type checking
+      run: |
+        mypy localdex/
+        
+    - name: Run tests
+      run: |
+        pytest --cov=localdex --cov-report=xml --cov-report=term-missing
+        
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        fail_ci_if_error: false
+
+  test-data-download:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e "."
+        
+    - name: Test data download (limited)
+      run: |
+        # Test with a small limit to ensure the download script works
+        python -m localdex.download_data --output test_data --pokemon-limit 5 --move-limit 5 --ability-limit 5 --item-limit 5
+        
+    - name: Verify downloaded data
+      run: |
+        # Check that data files were created
+        ls -la test_data/
+        ls -la test_data/pokemon/ | head -10
+        ls -la test_data/moves/ | head -10
+        ls -la test_data/abilities/ | head -10
+        ls -la test_data/items/ | head -10
+        
+    - name: Clean up test data
+      if: always()
+      run: |
+        rm -rf test_data/
+
+  build-test:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install build dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install build twine
+        
+    - name: Download minimal data for build test
+      run: |
+        pip install -e "."
+        python -m localdex.download_data --output localdex/data --pokemon-limit 1 --move-limit 1 --ability-limit 1 --item-limit 1
+        
+    - name: Build package
+      run: |
+        python -m build
+        
+    - name: Check package
+      run: |
+        twine check dist/*
+        
+    - name: Test package installation
+      run: |
+        pip install dist/*.whl
+        python -c "import localdex; print('Package installed successfully')" 

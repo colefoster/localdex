@@ -2,6 +2,11 @@
 
 A fast, offline-first Python library for Pokemon data access. LocalDex provides comprehensive Pokemon information without requiring network requests, making it perfect for applications that need reliable, fast access to Pokemon data.
 
+[![PyPI version](https://badge.fury.io/py/localdex.svg)](https://badge.fury.io/py/localdex)
+[![Python versions](https://img.shields.io/pypi/pyversions/localdex.svg)](https://pypi.org/project/localdex/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Tests](https://github.com/yourusername/localdex/workflows/Test/badge.svg)](https://github.com/yourusername/localdex/actions)
+
 ## Features
 
 - **100% Offline**: All data is stored locally - no network requests required
@@ -50,6 +55,24 @@ git clone https://github.com/yourusername/localdex.git
 cd localdex
 pip install -e .[dev]
 ```
+
+## Development & Automation
+
+This project uses GitHub Actions for automated testing, data updates, and PyPI releases. See [GITHUB_ACTIONS_SETUP.md](GITHUB_ACTIONS_SETUP.md) for detailed setup instructions.
+
+### Quick Setup for Contributors
+
+1. **Fork and clone** the repository
+2. **Install dependencies**: `pip install -e .[dev]`
+3. **Run tests**: `pytest`
+4. **Update data**: `python -m localdex.download_data`
+5. **Create pull request**
+
+### Automated Workflows
+
+- **Test**: Runs on every PR and push to main
+- **Data Updates**: Weekly automated Pokemon data updates
+- **Release**: Automated PyPI releases on version tags
 
 ## Quick Start
 

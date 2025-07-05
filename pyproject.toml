@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localdex"
-version = "0.1.1a4"
+version = "0.1.1a5"
 description = "A local Pokemon data repository/Pokedex with fast offline access"
 readme = "README.md"
 license = "MIT"
@@ -66,10 +66,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/localdex"
+Homepage = "https://github.com/colefoster/localdex"
 Documentation = "https://localdex.readthedocs.io/"
-Repository = "https://github.com/yourusername/localdex"
-"Bug Tracker" = "https://github.com/yourusername/localdex/issues"
+Repository = "https://github.com/colefoster/localdex"
+"Bug Tracker" = "https://github.com/colefoster/localdex/issues"
 
 [project.scripts]
 localdex = "localdex.cli:main"

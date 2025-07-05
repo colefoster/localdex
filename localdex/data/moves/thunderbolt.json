@@ -1,0 +1,24 @@
+{
+  "name": "thunderbolt",
+  "type": "electric",
+  "category": "special",
+  "basePower": 90,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "description": "A strong electric blast is loosed at the target. This may also leave the target with paralysis.",
+  "short_description": "May paralyze the target.",
+  "contest_type": "cool",
+  "crit_ratio": 1,
+  "generation": 1,
+  "flags": {
+    "protect": true,
+    "mirror": true,
+    "distance": false
+  },
+  "secondary": {
+    "chance": 10,
+    "status": "par"
+  }
+} 

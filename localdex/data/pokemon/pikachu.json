@@ -1,0 +1,47 @@
+{
+  "id": 25,
+  "name": "pikachu",
+  "types": ["electric"],
+  "baseStats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "special_attack": 50,
+    "special_defense": 50,
+    "speed": 90
+  },
+  "height": 0.4,
+  "weight": 6.0,
+  "abilities": {
+    "0": {
+      "name": "static"
+    },
+    "H": {
+      "name": "lightning-rod"
+    }
+  },
+  "moves": [
+    "thunder-shock",
+    "growl",
+    "thunder-wave",
+    "quick-attack",
+    "thunderbolt",
+    "thunder",
+    "agility",
+    "light-screen"
+  ],
+  "generation": 1,
+  "description": "When several of these Pokémon gather, their electricity can cause lightning storms.",
+  "is_legendary": false,
+  "is_mythical": false,
+  "evolutions": ["raichu"],
+  "prevo": "pichu",
+  "evo_level": null,
+  "evo_type": "stone",
+  "evo_condition": "Thunder Stone",
+  "egg_groups": ["monster", "fairy"],
+  "gender_ratio": {
+    "M": 0.5,
+    "F": 0.5
+  }
+} 

@@ -1,0 +1,16 @@
+{
+  "name": "thunder-stone",
+  "description": "A peculiar stone that makes certain species of Pokémon evolve. It has a distinct thunderbolt pattern.",
+  "short_description": "Evolves certain Pokémon.",
+  "generation": 1,
+  "num": 83,
+  "spritenum": 72,
+  "category": "evolution",
+  "fling": {
+    "basePower": 30
+  },
+  "item_user": [
+    "pikachu",
+    "eevee"
+  ]
+} 

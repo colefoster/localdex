@@ -55,19 +55,24 @@ class DataLoader:
     def _validate_data_path(self) -> None:
         """Validate that the data path exists and contains expected directories."""
         if not os.path.exists(self.data_path):
-            raise DataLoadError(f"Data path does not exist: {self.data_path}")
+            # Don't raise an error, just log a warning and continue with empty data
+            print(f"Warning: Data path does not exist: {self.data_path}")
+            return
         
         expected_dirs = ["pokemon", "moves", "abilities", "items"]
         for dir_name in expected_dirs:
             dir_path = os.path.join(self.data_path, dir_name)
             if not os.path.exists(dir_path):
-                raise DataLoadError(f"Expected data directory not found: {dir_path}")
+                print(f"Warning: Expected data directory not found: {dir_path}")
+                # Don't raise an error, just continue with empty data
     
     def _load_data_indexes(self) -> None:
         """Load data indexes for faster lookups."""
         try:
             # Load Pokemon data
             pokemon_dir = os.path.join(self.data_path, "pokemon")
+            if not os.path.exists(pokemon_dir):
+                return  # Skip loading if directory doesn't exist
             pokemon_files = glob.glob(os.path.join(pokemon_dir, "*.json"))
             
             for file_path in pokemon_files:
@@ -90,7 +95,10 @@ class DataLoader:
             
             # Load move data
             moves_dir = os.path.join(self.data_path, "moves")
-            move_files = glob.glob(os.path.join(moves_dir, "*.json"))
+            if os.path.exists(moves_dir):
+                move_files = glob.glob(os.path.join(moves_dir, "*.json"))
+            else:
+                move_files = []
             
             for file_path in move_files:
                 try:
@@ -107,7 +115,10 @@ class DataLoader:
             
             # Load ability data
             abilities_dir = os.path.join(self.data_path, "abilities")
-            ability_files = glob.glob(os.path.join(abilities_dir, "*.json"))
+            if os.path.exists(abilities_dir):
+                ability_files = glob.glob(os.path.join(abilities_dir, "*.json"))
+            else:
+                ability_files = []
             
             for file_path in ability_files:
                 try:
@@ -124,7 +135,10 @@ class DataLoader:
             
             # Load item data
             items_dir = os.path.join(self.data_path, "items")
-            item_files = glob.glob(os.path.join(items_dir, "*.json"))
+            if os.path.exists(items_dir):
+                item_files = glob.glob(os.path.join(items_dir, "*.json"))
+            else:
+                item_files = []
             
             for file_path in item_files:
                 try:

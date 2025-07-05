@@ -10,7 +10,10 @@ import os
 from pathlib import Path
 
 from localdex.core import LocalDex
-from localdex.exceptions import PokemonNotFoundError, DataLoadError
+from localdex.exceptions import (
+    PokemonNotFoundError, MoveNotFoundError, AbilityNotFoundError, 
+    ItemNotFoundError, DataLoadError
+)
 
 
 class TestLocalDex:
@@ -46,49 +49,49 @@ class TestLocalDex:
         # Should use default data directory
         assert hasattr(dex, 'data_dir')
     
-    @patch('localdex.core.LocalDex._load_pokemon_data')
+    @patch('localdex.core.DataLoader.load_pokemon_by_name')
     def test_get_pokemon_not_found(self, mock_load):
         """Test getting a Pokemon that doesn't exist."""
-        mock_load.return_value = {}
+        mock_load.return_value = None
         dex = LocalDex(data_dir=str(self.test_data_dir))
         
         with pytest.raises(PokemonNotFoundError):
             dex.get_pokemon("nonexistent")
     
-    @patch('localdex.core.LocalDex._load_pokemon_data')
+    @patch('localdex.core.DataLoader.load_pokemon_by_id')
     def test_get_pokemon_by_id_not_found(self, mock_load):
         """Test getting a Pokemon by ID that doesn't exist."""
-        mock_load.return_value = {}
+        mock_load.return_value = None
         dex = LocalDex(data_dir=str(self.test_data_dir))
         
         with pytest.raises(PokemonNotFoundError):
             dex.get_pokemon_by_id(99999)
     
-    @patch('localdex.core.LocalDex._load_move_data')
+    @patch('localdex.core.DataLoader.load_move')
     def test_get_move_not_found(self, mock_load):
         """Test getting a move that doesn't exist."""
-        mock_load.return_value = {}
+        mock_load.return_value = None
         dex = LocalDex(data_dir=str(self.test_data_dir))
         
-        with pytest.raises(PokemonNotFoundError):
+        with pytest.raises(MoveNotFoundError):
             dex.get_move("nonexistent")
     
-    @patch('localdex.core.LocalDex._load_ability_data')
+    @patch('localdex.core.DataLoader.load_ability')
     def test_get_ability_not_found(self, mock_load):
         """Test getting an ability that doesn't exist."""
-        mock_load.return_value = {}
+        mock_load.return_value = None
         dex = LocalDex(data_dir=str(self.test_data_dir))
         
-        with pytest.raises(PokemonNotFoundError):
+        with pytest.raises(AbilityNotFoundError):
             dex.get_ability("nonexistent")
     
-    @patch('localdex.core.LocalDex._load_item_data')
+    @patch('localdex.core.DataLoader.load_item')
     def test_get_item_not_found(self, mock_load):
         """Test getting an item that doesn't exist."""
-        mock_load.return_value = {}
+        mock_load.return_value = None
         dex = LocalDex(data_dir=str(self.test_data_dir))
         
-        with pytest.raises(PokemonNotFoundError):
+        with pytest.raises(ItemNotFoundError):
             dex.get_item("nonexistent")
     
     def test_search_pokemon_empty_result(self):

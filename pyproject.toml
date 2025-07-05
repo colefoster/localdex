@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localdex"
-version = "0.1.1a5"
+version = "0.1.1a6"
 description = "A local Pokemon data repository/Pokedex with fast offline access"
 readme = "README.md"
-license = "MIT"
+license = {text = "MIT"}
 authors = [
     {name = "LocalDex Team", email = "localdex@example.com"}
 ]
@@ -100,9 +100,4 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-addopts = "--cov=localdex --cov-report=term-missing"
+

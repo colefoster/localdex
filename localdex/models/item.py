@@ -21,6 +21,7 @@ class Item:
     generation: Optional[int] = None
     num: Optional[int] = None  # Item number
     spritenum: Optional[int] = None  # Sprite number
+    cost: Optional[int] = None  # Item cost in PokeDollars
     
     # Item effects
     fling: Optional[Dict[str, Any]] = None  # Fling move data

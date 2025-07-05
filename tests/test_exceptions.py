@@ -10,6 +10,8 @@ from localdex.exceptions import (
     AbilityNotFoundError,
     ItemNotFoundError,
     DataLoadError,
+    ValidationError,
+    SearchError,
     InvalidDataError
 )
 

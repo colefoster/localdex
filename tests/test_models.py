@@ -204,8 +204,7 @@ class TestItem:
             description="The best Ball with the ultimate level of performance. With it, you will catch any wild Pokemon without fail.",
             category="pokeballs",
             cost=0,
-            fling_power=0,
-            fling_effect=None
+            fling={"basePower": 0}
         )
         
         assert item.name == "master-ball"
@@ -213,7 +212,6 @@ class TestItem:
         assert item.category == "pokeballs"
         assert item.cost == 0
         assert item.fling_power == 0
-        assert item.fling_effect is None
     
     def test_item_repr(self):
         """Test Item string representation."""
@@ -222,8 +220,7 @@ class TestItem:
             description="The best Ball.",
             category="pokeballs",
             cost=0,
-            fling_power=0,
-            fling_effect=None
+            fling={"basePower": 0}
         )
         
         assert "Item" in repr(item)

@@ -29,15 +29,19 @@ class LocalDex:
     performance and comprehensive search capabilities.
     """
     
-    def __init__(self, data_path: Optional[str] = None, enable_caching: bool = True):
+    def __init__(self, data_path: Optional[str] = None, data_dir: Optional[str] = None, enable_caching: bool = True):
         """
         Initialize the LocalDex.
         
         Args:
             data_path: Optional path to data directory. If None, uses package data.
+            data_dir: Alias for data_path for backward compatibility.
             enable_caching: Whether to enable caching for better performance.
         """
-        self.data_loader = DataLoader(data_path)
+        # Use data_dir if provided, otherwise use data_path
+        final_data_path = data_dir if data_dir is not None else data_path
+        self.data_loader = DataLoader(final_data_path)
+        self.data_dir = final_data_path  # Store for backward compatibility
         self.enable_caching = enable_caching
         
         # Initialize caches

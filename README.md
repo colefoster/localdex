@@ -5,7 +5,7 @@ A fast, offline-first Python library for Pokemon data access. LocalDex provides 
 [![PyPI version](https://badge.fury.io/py/localdex.svg)](https://badge.fury.io/py/localdex)
 [![Python versions](https://img.shields.io/pypi/pyversions/localdex.svg)](https://pypi.org/project/localdex/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://github.com/colefoster/localdex/workflows/Test/badge.svg)](https://github.com/colefoster/localdex/actions)
+[![Tests](https://github.com/colefoster/localdex/actions/workflows/release/badge.svg)](https://github.com/colefoster/localdex/actions)
 
 ## Features
 
@@ -214,89 +214,6 @@ LocalDex organizes data into logical sets that can be installed independently:
 - **Items** (`items`): Item data and effects
 - **Abilities** (`abilities`): Detailed ability information
 
-## Examples
-
-### Pokemon Battle Simulator
-
-```python
-from localdex import LocalDex
-
-dex = LocalDex()
-
-def simulate_battle(pokemon1_name: str, pokemon2_name: str):
-    pokemon1 = dex.get_pokemon(pokemon1_name)
-    pokemon2 = dex.get_pokemon(pokemon2_name)
-    
-    print(f"{pokemon1.name} vs {pokemon2.name}")
-    print(f"{pokemon1.name} types: {pokemon1.types}")
-    print(f"{pokemon2.name} types: {pokemon2.types}")
-    
-    # Calculate type effectiveness
-    for move in pokemon1.moves[:4]:  # First 4 moves
-        effectiveness = calculate_effectiveness(move.type, pokemon2.types)
-        print(f"{move.name} effectiveness: {effectiveness}x")
-
-simulate_battle("pikachu", "charizard")
-```
-
-### Pokemon Team Builder
-
-```python
-from localdex import LocalDex
-
-dex = LocalDex()
-
-def build_balanced_team():
-    team = []
-    
-    # Get a water type
-    water_pokemon = dex.search_pokemon(type="Water", min_speed=80)
-    if water_pokemon:
-        team.append(water_pokemon[0])
-    
-    # Get a fire type
-    fire_pokemon = dex.search_pokemon(type="Fire", min_attack=100)
-    if fire_pokemon:
-        team.append(fire_pokemon[0])
-    
-    # Get a grass type
-    grass_pokemon = dex.search_pokemon(type="Grass", min_special_attack=90)
-    if grass_pokemon:
-        team.append(grass_pokemon[0])
-    
-    return team
-
-team = build_balanced_team()
-for pokemon in team:
-    print(f"{pokemon.name} - {pokemon.types}")
-```
-
-### Move Database
-
-```python
-from localdex import LocalDex
-
-dex = LocalDex()
-
-def analyze_moves():
-    # Get all moves
-    all_moves = dex.get_all_moves()
-    
-    # Find the strongest moves
-    strong_moves = [move for move in all_moves if move.base_power >= 120]
-    print(f"Strong moves (120+ power): {len(strong_moves)}")
-    
-    # Find status moves
-    status_moves = [move for move in all_moves if move.category == "Status"]
-    print(f"Status moves: {len(status_moves)}")
-    
-    # Find moves by type
-    fire_moves = [move for move in all_moves if move.type == "Fire"]
-    print(f"Fire moves: {len(fire_moves)}")
-
-analyze_moves()
-```
-
 ## CLI Usage
 
 LocalDex includes a command-line interface for quick data access:
@@ -330,9 +247,6 @@ LocalDex is optimized for fast access:
 - **Caching**: Frequently accessed data is cached in memory
 - **Indexed Searches**: Pre-built indexes for common search patterns
 
-## Contributing
-
-Contributions are welcome! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
 ### Development Setup
 
@@ -355,6 +269,4 @@ LocalDex uses data from:
 - [Pokemon Showdown](https://github.com/smogon/pokemon-showdown)
 - [PokeAPI](https://pokeapi.co/) (for initial data collection)
 
-## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for a list of changes and version history.

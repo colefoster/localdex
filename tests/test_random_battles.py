@@ -8,6 +8,7 @@ import pytest
 import tempfile
 import os
 import shutil
+import json
 from unittest.mock import patch, MagicMock
 from typing import Dict, Any
 
@@ -42,42 +43,48 @@ class TestRandomBattleSets:
         assert "localdex_random_battles" in rb.cache_dir
         assert os.path.exists(rb.cache_dir)
     
-    @patch('subprocess.run')
-    def test_download_showdown_data_success(self, mock_run):
-        """Test successful download of Pokemon Showdown data."""
-        mock_run.return_value = MagicMock()
+    @patch('urllib.request.urlopen')
+    def test_download_json_data_success(self, mock_urlopen):
+        """Test successful download of JSON data."""
+        mock_response = MagicMock()
+        mock_response.read.return_value = b'{"test": "data"}'
+        mock_urlopen.return_value.__enter__.return_value = mock_response
         
-        result = self.random_battles.download_showdown_data()
+        cache_file = os.path.join(self.temp_dir, "test.json")
+        result = self.random_battles._download_json_data("https://pkmn.github.io/randbats/data/gen9randombattle.json", cache_file)
         
-        assert result == self.random_battles.showdown_repo_path
-        mock_run.assert_called_once()
+        assert result is not None
+        assert os.path.exists(cache_file)
     
-    @patch('subprocess.run')
-    def test_download_showdown_data_failure(self, mock_run):
-        """Test failed download of Pokemon Showdown data."""
-        mock_run.side_effect = Exception("Download failed")
+    @patch('urllib.request.urlopen')
+    def test_download_json_data_failure(self, mock_urlopen):
+        """Test failed download of JSON data."""
+        mock_urlopen.side_effect = Exception("Download failed")
         
+        cache_file = os.path.join(self.temp_dir, "test.json")
         with pytest.raises(DataLoadError):
-            self.random_battles.download_showdown_data()
+            self.random_battles._download_json_data("https://test.com/data.json", cache_file)
     
-    def test_download_showdown_data_already_exists(self):
-        """Test download when data already exists."""
-        # Create the directory
-        os.makedirs(self.random_battles.showdown_repo_path, exist_ok=True)
+    def test_download_json_data_cached(self):
+        """Test download when data is already cached."""
+        # Create a cache file
+        cache_file = os.path.join(self.temp_dir, "test.json")
+        with open(cache_file, 'w') as f:
+            json.dump({"cached": "data"}, f)
         
-        # Should return existing path without downloading
-        result = self.random_battles.download_showdown_data()
-        assert result == self.random_battles.showdown_repo_path
+        # Should return cached data without downloading
+        result = self.random_battles._download_json_data("https://pkmn.github.io/randbats/data/gen9randombattle.json", cache_file)
+        assert result == {"cached": "data"}
     
     def test_get_gen9_sets_not_downloaded(self):
         """Test getting Gen 9 sets when data is not downloaded."""
-        with patch.object(self.random_battles, 'download_showdown_data', side_effect=DataLoadError("Download failed")):
+        with patch.object(self.random_battles, '_download_json_data', side_effect=DataLoadError("Download failed")):
             with pytest.raises(DataLoadError):
                 self.random_battles.get_gen9_sets()
     
     def test_get_gen8_data_not_downloaded(self):
         """Test getting Gen 8 data when data is not downloaded."""
-        with patch.object(self.random_battles, 'download_showdown_data', side_effect=DataLoadError("Download failed")):
+        with patch.object(self.random_battles, '_download_json_data', side_effect=DataLoadError("Download failed")):
             with pytest.raises(DataLoadError):
                 self.random_battles.get_gen8_data()
     
@@ -99,18 +106,10 @@ class TestRandomBattleSets:
         """Test searching Pokemon by move in Gen 9."""
         mock_data = {
             "venusaur": {
-                "sets": [
-                    {
-                        "movepool": ["Giga Drain", "Leech Seed", "Sleep Powder"]
-                    }
-                ]
+                "moves": ["Giga Drain", "Leech Seed", "Sleep Powder"]
             },
             "charizard": {
-                "sets": [
-                    {
-                        "movepool": ["Flamethrower", "Earthquake", "Focus Blast"]
-                    }
-                ]
+                "moves": ["Flamethrower", "Earthquake", "Focus Blast"]
             }
         }
         
@@ -139,18 +138,10 @@ class TestRandomBattleSets:
         """Test searching Pokemon by ability in Gen 9."""
         mock_data = {
             "venusaur": {
-                "sets": [
-                    {
-                        "abilities": ["Chlorophyll", "Overgrow"]
-                    }
-                ]
+                "abilities": ["Chlorophyll", "Overgrow"]
             },
             "charizard": {
-                "sets": [
-                    {
-                        "abilities": ["Blaze"]
-                    }
-                ]
+                "abilities": ["Blaze"]
             }
         }
         
@@ -171,17 +162,18 @@ class TestRandomBattleSets:
             results = self.random_battles.search_pokemon_by_ability("Chlorophyll", generation=8)
             assert results == []
     
-    def test_get_available_generations_fallback(self):
-        """Test getting available generations with fallback."""
-        with patch.object(self.random_battles, 'download_showdown_data', side_effect=Exception()):
-            generations = self.random_battles.get_available_generations()
-            assert generations == [8, 9]
+    def test_get_available_generations(self):
+        """Test getting available generations."""
+        generations = self.random_battles.get_available_generations()
+        assert generations == [8, 9]
     
-    def test_get_generation_formats_fallback(self):
-        """Test getting generation formats with fallback."""
-        with patch.object(self.random_battles, 'download_showdown_data', side_effect=Exception()):
-            formats = self.random_battles.get_generation_formats(9)
-            assert formats == []
+    def test_get_generation_formats(self):
+        """Test getting generation formats."""
+        formats = self.random_battles.get_generation_formats(9)
+        assert formats == ["randombattle"]
+        
+        formats = self.random_battles.get_generation_formats(7)
+        assert formats == []
     
     def test_clear_cache(self):
         """Test clearing cache."""
@@ -193,17 +185,23 @@ class TestRandomBattleSets:
         
         assert self.random_battles._gen9_sets_cache is None
         assert self.random_battles._gen8_data_cache is None
-        assert self.random_battles._gen9_factory_cache is None
-        assert self.random_battles._gen8_factory_cache is None
     
     def test_cleanup_downloads(self):
         """Test cleanup of downloads."""
-        # Create the directory
-        os.makedirs(self.random_battles.showdown_repo_path, exist_ok=True)
+        # Create cache files
+        cache_files = [
+            os.path.join(self.random_battles.cache_dir, "gen8_randombattle.json"),
+            os.path.join(self.random_battles.cache_dir, "gen9_randombattle.json")
+        ]
+        
+        for cache_file in cache_files:
+            with open(cache_file, 'w') as f:
+                f.write('{"test": "data"}')
         
         self.random_battles.cleanup_downloads()
         
-        assert not os.path.exists(self.random_battles.showdown_repo_path)
+        for cache_file in cache_files:
+            assert not os.path.exists(cache_file)
 
 
 class TestLocalDexRandomBattles:

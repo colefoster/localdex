@@ -35,13 +35,10 @@ def main():
     venusaur_gen9 = localdex.get_random_battle_sets("venusaur", generation=9)
     if venusaur_gen9:
         print(f"Venusaur Gen 9 Level: {venusaur_gen9.get('level', 'N/A')}")
-        print("Sets:")
-        for i, set_data in enumerate(venusaur_gen9.get('sets', []), 1):
-            print(f"  {i}. {set_data.get('role', 'Unknown Role')}")
-            print(f"     Moves: {', '.join(set_data.get('movepool', []))}")
-            print(f"     Abilities: {', '.join(set_data.get('abilities', []))}")
-            print(f"     Tera Types: {', '.join(set_data.get('teraTypes', []))}")
-            print()
+        print(f"Moves: {', '.join(venusaur_gen9.get('moves', []))}")
+        print(f"Abilities: {', '.join(venusaur_gen9.get('abilities', []))}")
+        print(f"Items: {', '.join(venusaur_gen9.get('items', []))}")
+        print()
     
     # Gen 8 data
     venusaur_gen8 = localdex.get_random_battle_sets("venusaur", generation=8)
@@ -99,10 +96,9 @@ def main():
         pokemon_data = all_gen9_sets[pokemon_name]
         print(f"\n{pokemon_name.title()}:")
         print(f"  Level: {pokemon_data.get('level', 'N/A')}")
-        if 'sets' in pokemon_data:
-            print(f"  Number of sets: {len(pokemon_data['sets'])}")
-            for set_data in pokemon_data['sets']:
-                print(f"    - {set_data.get('role', 'Unknown Role')}")
+        print(f"  Moves: {len(pokemon_data.get('moves', []))} moves")
+        print(f"  Abilities: {len(pokemon_data.get('abilities', []))} abilities")
+        print(f"  Items: {len(pokemon_data.get('items', []))} items")
     
     # Demo 5: Compare different Pokemon
     print("\n🔄 Demo 5: Comparing Different Pokemon")
@@ -115,9 +111,8 @@ def main():
         if gen9_data:
             print(f"\n{pokemon_name.title()} (Gen 9):")
             print(f"  Level: {gen9_data.get('level', 'N/A')}")
-            if 'sets' in gen9_data:
-                roles = [set_data.get('role', 'Unknown') for set_data in gen9_data['sets']]
-                print(f"  Roles: {', '.join(roles)}")
+            print(f"  Moves: {', '.join(gen9_data.get('moves', [])[:3])}...")
+            print(f"  Abilities: {', '.join(gen9_data.get('abilities', []))}")
     
     # Demo 6: Cache statistics
     print("\n📈 Demo 6: Cache Statistics")

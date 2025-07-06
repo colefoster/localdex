@@ -5,7 +5,7 @@ A fast, offline-first Python library for Pokemon data access. LocalDex provides 
 [![PyPI version](https://badge.fury.io/py/localdex.svg)](https://badge.fury.io/py/localdex)
 [![Python versions](https://img.shields.io/pypi/pyversions/localdex.svg)](https://pypi.org/project/localdex/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://github.com/colefoster/localdex/workflows/release/badge.svg)](https://github.com/colefoster/localdex/actions)
+[![Tests](https://github.com/colefoster/localdex/actions/workflows/release.yml/badge.svg)](https://github.com/colefoster/localdex/actions/workflows/release.yml)
 
 ## Features
 

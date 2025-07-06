@@ -13,6 +13,7 @@ __email__ = "localdex@example.com"
 from .core import LocalDex
 from .models import Pokemon, Move, Ability, Item, BaseStats
 from .exceptions import PokemonNotFoundError, MoveNotFoundError, AbilityNotFoundError, ItemNotFoundError
+from .random_battles import RandomBattleSets
 
 __all__ = [
     "LocalDex",
@@ -25,4 +26,5 @@ __all__ = [
     "MoveNotFoundError", 
     "AbilityNotFoundError",
     "ItemNotFoundError",
+    "RandomBattleSets",
 ] 

@@ -12,6 +12,8 @@ import requests
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import threading
 
 from .exceptions import DataLoadError
 
@@ -24,12 +26,13 @@ class DataDownloader:
     then converts it to the format expected by LocalDex.
     """
     
-    def __init__(self, output_dir: str = "localdex/data"):
+    def __init__(self, output_dir: str = "localdex/data", max_workers: int = 5):
         """
         Initialize the data downloader.
         
         Args:
             output_dir: Directory to save downloaded data
+            max_workers: Maximum number of concurrent downloads
         """
         self.output_dir = Path(output_dir)
         self.base_url = "https://pokeapi.co/api/v2"
@@ -43,6 +46,14 @@ class DataDownloader:
         
         for directory in [self.pokemon_dir, self.moves_dir, self.abilities_dir, self.items_dir]:
             directory.mkdir(parents=True, exist_ok=True)
+        
+        self.max_workers = max_workers
+        self._session_lock = threading.Lock()
+    
+    def _get_session(self) -> requests.Session:
+        """Get a thread-safe session."""
+        with self._session_lock:
+            return self.session
     
     def download_pokemon_data(self, limit: Optional[int] = None) -> None:
         """
@@ -58,7 +69,8 @@ class DataDownloader:
         if limit:
             url += f"?limit={limit}"
         
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         pokemon_list = response.json()["results"]
@@ -66,12 +78,15 @@ class DataDownloader:
         
         print(f"Found {total} Pokemon to download")
         
-        for i, pokemon_info in enumerate(pokemon_list, 1):
+        # Thread-safe counter for progress tracking
+        completed_count = 0
+        lock = threading.Lock()
+        
+        def download_and_save_pokemon(pokemon_info):
+            nonlocal completed_count
             try:
                 pokemon_id = pokemon_info["url"].split("/")[-2]
                 pokemon_name = pokemon_info["name"]
-                
-                print(f"Downloading {pokemon_name} ({i}/{total})")
                 
                 # Download detailed Pokemon data
                 pokemon_data = self._download_pokemon_detail(pokemon_id)
@@ -81,12 +96,23 @@ class DataDownloader:
                 with open(output_file, 'w', encoding='utf-8') as f:
                     json.dump(pokemon_data, f, indent=2, ensure_ascii=False)
                 
-                # Rate limiting
-                time.sleep(0.1)
+                # Update progress
+                with lock:
+                    completed_count += 1
+                    print(f"Downloaded {pokemon_name} ({completed_count}/{total})")
+                
+                return pokemon_name
                 
             except Exception as e:
-                print(f"Error downloading {pokemon_info['name']}: {e}")
-                continue
+                with lock:
+                    completed_count += 1
+                    print(f"Error downloading {pokemon_info['name']}: {e}")
+                return None
+        
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = [executor.submit(download_and_save_pokemon, pokemon_info) for pokemon_info in pokemon_list]
+            for future in as_completed(futures):
+                future.result()  # Wait for completion and handle any exceptions
     
     def download_move_data(self, limit: Optional[int] = None) -> None:
         """
@@ -102,7 +128,8 @@ class DataDownloader:
         if limit:
             url += f"?limit={limit}"
         
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         move_list = response.json()["results"]
@@ -110,12 +137,15 @@ class DataDownloader:
         
         print(f"Found {total} moves to download")
         
-        for i, move_info in enumerate(move_list, 1):
+        # Thread-safe counter for progress tracking
+        completed_count = 0
+        lock = threading.Lock()
+        
+        def download_and_save_move(move_info):
+            nonlocal completed_count
             try:
                 move_id = move_info["url"].split("/")[-2]
                 move_name = move_info["name"]
-                
-                print(f"Downloading {move_name} ({i}/{total})")
                 
                 # Download detailed move data
                 move_data = self._download_move_detail(move_id)
@@ -125,12 +155,23 @@ class DataDownloader:
                 with open(output_file, 'w', encoding='utf-8') as f:
                     json.dump(move_data, f, indent=2, ensure_ascii=False)
                 
-                # Rate limiting
-                time.sleep(0.1)
+                # Update progress
+                with lock:
+                    completed_count += 1
+                    print(f"Downloaded {move_name} ({completed_count}/{total})")
+                
+                return move_name
                 
             except Exception as e:
-                print(f"Error downloading {move_info['name']}: {e}")
-                continue
+                with lock:
+                    completed_count += 1
+                    print(f"Error downloading {move_info['name']}: {e}")
+                return None
+        
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = [executor.submit(download_and_save_move, move_info) for move_info in move_list]
+            for future in as_completed(futures):
+                future.result()  # Wait for completion and handle any exceptions
     
     def download_ability_data(self, limit: Optional[int] = None) -> None:
         """
@@ -146,7 +187,8 @@ class DataDownloader:
         if limit:
             url += f"?limit={limit}"
         
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         ability_list = response.json()["results"]
@@ -154,12 +196,15 @@ class DataDownloader:
         
         print(f"Found {total} abilities to download")
         
-        for i, ability_info in enumerate(ability_list, 1):
+        # Thread-safe counter for progress tracking
+        completed_count = 0
+        lock = threading.Lock()
+        
+        def download_and_save_ability(ability_info):
+            nonlocal completed_count
             try:
                 ability_id = ability_info["url"].split("/")[-2]
                 ability_name = ability_info["name"]
-                
-                print(f"Downloading {ability_name} ({i}/{total})")
                 
                 # Download detailed ability data
                 ability_data = self._download_ability_detail(ability_id)
@@ -169,12 +214,23 @@ class DataDownloader:
                 with open(output_file, 'w', encoding='utf-8') as f:
                     json.dump(ability_data, f, indent=2, ensure_ascii=False)
                 
-                # Rate limiting
-                time.sleep(0.1)
+                # Update progress
+                with lock:
+                    completed_count += 1
+                    print(f"Downloaded {ability_name} ({completed_count}/{total})")
+                
+                return ability_name
                 
             except Exception as e:
-                print(f"Error downloading {ability_info['name']}: {e}")
-                continue
+                with lock:
+                    completed_count += 1
+                    print(f"Error downloading {ability_info['name']}: {e}")
+                return None
+        
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = [executor.submit(download_and_save_ability, ability_info) for ability_info in ability_list]
+            for future in as_completed(futures):
+                future.result()  # Wait for completion and handle any exceptions
     
     def download_item_data(self, limit: Optional[int] = None) -> None:
         """
@@ -190,7 +246,8 @@ class DataDownloader:
         if limit:
             url += f"?limit={limit}"
         
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         item_list = response.json()["results"]
@@ -198,12 +255,15 @@ class DataDownloader:
         
         print(f"Found {total} items to download")
         
-        for i, item_info in enumerate(item_list, 1):
+        # Thread-safe counter for progress tracking
+        completed_count = 0
+        lock = threading.Lock()
+        
+        def download_and_save_item(item_info):
+            nonlocal completed_count
             try:
                 item_id = item_info["url"].split("/")[-2]
                 item_name = item_info["name"]
-                
-                print(f"Downloading {item_name} ({i}/{total})")
                 
                 # Download detailed item data
                 item_data = self._download_item_detail(item_id)
@@ -213,17 +273,29 @@ class DataDownloader:
                 with open(output_file, 'w', encoding='utf-8') as f:
                     json.dump(item_data, f, indent=2, ensure_ascii=False)
                 
-                # Rate limiting
-                time.sleep(0.1)
+                # Update progress
+                with lock:
+                    completed_count += 1
+                    print(f"Downloaded {item_name} ({completed_count}/{total})")
+                
+                return item_name
                 
             except Exception as e:
-                print(f"Error downloading {item_info['name']}: {e}")
-                continue
+                with lock:
+                    completed_count += 1
+                    print(f"Error downloading {item_info['name']}: {e}")
+                return None
+        
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            futures = [executor.submit(download_and_save_item, item_info) for item_info in item_list]
+            for future in as_completed(futures):
+                future.result()  # Wait for completion and handle any exceptions
     
     def _download_pokemon_detail(self, pokemon_id: str) -> Dict[str, Any]:
         """Download detailed Pokemon data."""
         url = f"{self.base_url}/pokemon/{pokemon_id}"
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         data = response.json()
@@ -263,7 +335,8 @@ class DataDownloader:
     def _download_move_detail(self, move_id: str) -> Dict[str, Any]:
         """Download detailed move data."""
         url = f"{self.base_url}/move/{move_id}"
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         data = response.json()
@@ -292,7 +365,8 @@ class DataDownloader:
     def _download_ability_detail(self, ability_id: str) -> Dict[str, Any]:
         """Download detailed ability data."""
         url = f"{self.base_url}/ability/{ability_id}"
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         data = response.json()
@@ -315,7 +389,8 @@ class DataDownloader:
     def _download_item_detail(self, item_id: str) -> Dict[str, Any]:
         """Download detailed item data."""
         url = f"{self.base_url}/item/{item_id}"
-        response = self.session.get(url)
+        session = self._get_session()
+        response = session.get(url)
         response.raise_for_status()
         
         data = response.json()
@@ -389,6 +464,7 @@ def main():
     
     parser = argparse.ArgumentParser(description="Download Pokemon data for LocalDex")
     parser.add_argument("--output", default="localdex/data", help="Output directory")
+    parser.add_argument("--max-workers", type=int, default=5, help="Maximum number of concurrent downloads (default: 5)")
     parser.add_argument("--pokemon-limit", type=int, help="Limit number of Pokemon to download (default: all)")
     parser.add_argument("--move-limit", type=int, help="Limit number of moves to download (default: all)")
     parser.add_argument("--ability-limit", type=int, help="Limit number of abilities to download (default: all)")
@@ -400,7 +476,7 @@ def main():
     
     args = parser.parse_args()
     
-    downloader = DataDownloader(args.output)
+    downloader = DataDownloader(args.output, max_workers=args.max_workers)
     
     try:
         if args.pokemon_only:

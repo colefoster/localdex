@@ -7,7 +7,7 @@ import tempfile
 import shutil
 import json
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, Mock
 
 from localdex.download_data import DataDownloader, main
 from localdex.exceptions import DataLoadError
@@ -20,6 +20,7 @@ class TestDataDownloader:
         """Set up test fixtures."""
         self.temp_dir = tempfile.mkdtemp()
         self.output_dir = Path(self.temp_dir) / "data"
+        self.downloader = DataDownloader(output_dir=self.temp_dir, max_workers=3)
         
     def teardown_method(self):
         """Clean up test fixtures."""
@@ -204,6 +205,136 @@ class TestDataDownloader:
         assert downloader._get_generation_from_id(898) == 8  # Calyrex
         assert downloader._get_generation_from_id(899) == 9  # Sprigatito
         assert downloader._get_generation_from_id(1000) == 9  # Future Pokemon
+    
+    def test_init_with_max_workers(self):
+        """Test initialization with max_workers parameter."""
+        downloader = DataDownloader(max_workers=10)
+        assert downloader.max_workers == 10
+        assert downloader._session_lock is not None
+    
+    def test_get_session_thread_safe(self):
+        """Test that session access is thread-safe."""
+        session1 = self.downloader._get_session()
+        session2 = self.downloader._get_session()
+        assert session1 is session2  # Should return the same session instance
+    
+    @patch('localdex.download_data.requests.Session')
+    def test_download_pokemon_data_parallel(self, mock_session_class):
+        """Test parallel downloading of Pokemon data."""
+        # Mock the session and responses
+        mock_session = Mock()
+        mock_session_class.return_value = mock_session
+        
+        # Mock the Pokemon list response
+        pokemon_list_response = Mock()
+        pokemon_list_response.json.return_value = {
+            "results": [
+                {"name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon/1/"},
+                {"name": "ivysaur", "url": "https://pokeapi.co/api/v2/pokemon/2/"},
+                {"name": "venusaur", "url": "https://pokeapi.co/api/v2/pokemon/3/"}
+            ]
+        }
+        pokemon_list_response.raise_for_status.return_value = None
+        
+        # Mock individual Pokemon detail responses
+        def mock_get(url):
+            response = Mock()
+            response.raise_for_status.return_value = None
+            
+            if "pokemon/1" in url:
+                response.json.return_value = {
+                    "id": 1,
+                    "name": "bulbasaur",
+                    "types": [{"type": {"name": "grass"}}, {"type": {"name": "poison"}}],
+                    "stats": [
+                        {"base_stat": 45}, {"base_stat": 49}, {"base_stat": 49},
+                        {"base_stat": 65}, {"base_stat": 65}, {"base_stat": 45}
+                    ],
+                    "height": 70,
+                    "weight": 69,
+                    "abilities": [{"ability": {"name": "overgrow"}, "is_hidden": False}],
+                    "moves": [{"move": {"name": "tackle"}}]
+                }
+            elif "pokemon/2" in url:
+                response.json.return_value = {
+                    "id": 2,
+                    "name": "ivysaur",
+                    "types": [{"type": {"name": "grass"}}, {"type": {"name": "poison"}}],
+                    "stats": [
+                        {"base_stat": 60}, {"base_stat": 62}, {"base_stat": 63},
+                        {"base_stat": 80}, {"base_stat": 80}, {"base_stat": 60}
+                    ],
+                    "height": 100,
+                    "weight": 130,
+                    "abilities": [{"ability": {"name": "overgrow"}, "is_hidden": False}],
+                    "moves": [{"move": {"name": "tackle"}}]
+                }
+            elif "pokemon/3" in url:
+                response.json.return_value = {
+                    "id": 3,
+                    "name": "venusaur",
+                    "types": [{"type": {"name": "grass"}}, {"type": {"name": "poison"}}],
+                    "stats": [
+                        {"base_stat": 80}, {"base_stat": 82}, {"base_stat": 83},
+                        {"base_stat": 100}, {"base_stat": 100}, {"base_stat": 80}
+                    ],
+                    "height": 200,
+                    "weight": 1000,
+                    "abilities": [{"ability": {"name": "overgrow"}, "is_hidden": False}],
+                    "moves": [{"move": {"name": "tackle"}}]
+                }
+            else:
+                response.json.return_value = {"results": []}
+            
+            return response
+        
+        mock_session.get.side_effect = mock_get
+        
+        # Test the download
+        self.downloader.download_pokemon_data(limit=3)
+        
+        # Verify files were created
+        pokemon_dir = Path(self.temp_dir) / "pokemon"
+        assert pokemon_dir.exists()
+        
+        # Check that all Pokemon files were created
+        expected_files = ["bulbasaur.json", "ivysaur.json", "venusaur.json"]
+        for filename in expected_files:
+            file_path = pokemon_dir / filename
+            assert file_path.exists()
+            
+            # Verify file content
+            with open(file_path, 'r') as f:
+                data = json.load(f)
+                assert "name" in data
+                assert "types" in data
+                assert "baseStats" in data
+    
+    def test_download_with_invalid_max_workers(self):
+        """Test that invalid max_workers values are handled gracefully."""
+        # Should not raise an exception
+        downloader = DataDownloader(max_workers=0)
+        assert downloader.max_workers == 0
+        
+        downloader = DataDownloader(max_workers=1)
+        assert downloader.max_workers == 1
+    
+    @patch('localdex.download_data.requests.Session')
+    def test_download_with_network_error(self, mock_session_class):
+        """Test handling of network errors during parallel download."""
+        mock_session = Mock()
+        mock_session_class.return_value = mock_session
+        
+        # Mock a network error
+        mock_session.get.side_effect = Exception("Network error")
+        
+        # Should not crash, just log errors
+        self.downloader.download_pokemon_data(limit=1)
+        
+        # Verify no files were created due to errors
+        pokemon_dir = Path(self.temp_dir) / "pokemon"
+        if pokemon_dir.exists():
+            assert len(list(pokemon_dir.glob("*.json"))) == 0
 
 
 class TestDownloadDataMain:

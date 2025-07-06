@@ -49,7 +49,7 @@ jobs:
         echo "Updating data types: $DATA_TYPES"
         
         # Build command based on data types
-        CMD="python -m localdex.download_data --output localdex/data"
+        CMD="python -m localdex.download_data --output localdex/data --max-workers 10"
         
         if [[ "$DATA_TYPES" == *"pokemon"* ]]; then
           if [[ -n "$LIMITS" ]]; then

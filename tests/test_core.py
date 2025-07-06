@@ -14,6 +14,7 @@ from localdex.exceptions import (
     PokemonNotFoundError, MoveNotFoundError, AbilityNotFoundError, 
     ItemNotFoundError, DataLoadError
 )
+from localdex.sprite_downloader import SpriteDownloader
 
 
 class TestLocalDex:
@@ -123,6 +124,75 @@ class TestLocalDex:
         dex = LocalDex(data_dir=str(self.test_data_dir))
         results = dex.get_all_items()
         assert results == []
+
+    def test_sprite_downloader_integration(self):
+        """Test that sprite downloader is integrated and exposes expected methods."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        assert hasattr(dex, 'sprite_downloader')
+        assert hasattr(dex, 'download_all_sprites')
+        assert hasattr(dex, 'get_pokemon_sprite_path')
+        assert hasattr(dex, 'get_item_sprite_path')
+        assert hasattr(dex, 'get_sprite_metadata')
+        assert hasattr(dex, 'list_available_sprites')
+
+    def test_sprite_downloader_parallel_processing(self):
+        """Test that sprite downloader can be configured with custom worker count."""
+        # Test default workers
+        dex_default = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        assert dex_default.sprite_downloader.max_workers == 8
+        
+        # Test custom workers
+        dex_custom = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True, sprite_max_workers=16)
+        assert dex_custom.sprite_downloader.max_workers == 16
+        
+        # Test disabled sprite downloader
+        dex_disabled = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=False)
+        assert dex_disabled.sprite_downloader is None
+
+    @patch('localdex.sprite_downloader.SpriteDownloader.download_all_sprites')
+    def test_download_all_sprites(self, mock_download):
+        """Test download_all_sprites method calls SpriteDownloader."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        mock_download.return_value = {'pokemon': 'mock_pokemon_dir', 'items': 'mock_item_dir'}
+        result = dex.download_all_sprites()
+        assert 'pokemon' in result and 'items' in result
+        mock_download.assert_called_once()
+
+    @patch('localdex.sprite_downloader.SpriteDownloader.get_pokemon_sprite_path')
+    def test_get_pokemon_sprite_path(self, mock_get_path):
+        """Test get_pokemon_sprite_path returns correct path."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        mock_get_path.return_value = Path('/mock/path/pikachu.png')
+        path = dex.get_pokemon_sprite_path('Pikachu')
+        assert str(path).endswith('pikachu.png')
+        mock_get_path.assert_called_with('Pikachu')
+
+    @patch('localdex.sprite_downloader.SpriteDownloader.get_item_sprite_path')
+    def test_get_item_sprite_path(self, mock_get_path):
+        """Test get_item_sprite_path returns correct path."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        mock_get_path.return_value = Path('/mock/path/leftovers.png')
+        path = dex.get_item_sprite_path('Leftovers')
+        assert str(path).endswith('leftovers.png')
+        mock_get_path.assert_called_with('Leftovers')
+
+    @patch('localdex.sprite_downloader.SpriteDownloader.get_sprite_metadata')
+    def test_get_sprite_metadata(self, mock_metadata):
+        """Test get_sprite_metadata returns metadata dict."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        mock_metadata.return_value = {'Pikachu': {'filename': 'pikachu.png'}}
+        meta = dex.get_sprite_metadata('pokemon')
+        assert 'Pikachu' in meta
+        mock_metadata.assert_called_with('pokemon')
+
+    @patch('localdex.sprite_downloader.SpriteDownloader.list_available_sprites')
+    def test_list_available_sprites(self, mock_list):
+        """Test list_available_sprites returns list of sprite names."""
+        dex = LocalDex(data_dir=str(self.test_data_dir), enable_sprite_downloader=True)
+        mock_list.return_value = ['pikachu', 'bulbasaur']
+        names = dex.list_available_sprites('pokemon')
+        assert 'pikachu' in names
+        mock_list.assert_called_with('pokemon')
 
 
 class TestDataLoader:

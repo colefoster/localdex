@@ -450,7 +450,7 @@ class LocalDex:
             evo_item=data.get("evoItem"),
             egg_groups=data.get("eggGroups"),
             gender_ratio=data.get("genderRatio"),
-            generation=data.get("gen"),
+            generation=data.get("generation"),
             description=data.get("description"),
             is_legendary=data.get("isLegendary", False),
             is_mythical=data.get("isMythical", False),

@@ -63,6 +63,8 @@ dev = [
     "isort>=5.0.0",
     "mypy>=1.0.0",
     "flake8>=5.0.0",
+    "pillow>=9.0.0",
+    "selenium>=4.0.0",
 
 ]
 build = [

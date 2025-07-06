@@ -100,17 +100,19 @@ print(f"{thunderbolt.name} - Power: {thunderbolt.base_power}, Type: {thunderbolt
 
 # Get abilities (note: use dashes in names like "lightning-rod")
 lightning_rod = dex.get_ability("lightning-rod")
-print(f"{lightning_rod.name} - {lightning_rod.short_description}")
+print(f"{lightning_rod.name} - {lightning_rod.description}")
 
-# Get all Pokemon of a specific type (basic example)
-all_pokemon = dex.get_all_pokemon()
-fire_pokemon = [p for p in all_pokemon if "Fire" in p.types]
-print(f"Fire type Pokemon count: {len(fire_pokemon)}")
-print(f"First 5 Fire Pokemon: {[p.name for p in fire_pokemon[:5]]}")
+# Search Pokemon by type (case-insensitive)
+fire_types = dex.search_pokemon(type="fire")
+print(f"Fire type Pokemon: {[p.name for p in fire_types[:5]]}")
 
-# Get all moves of a specific type
+# Search Pokemon by stat
+fast_pokemon = dex.search_pokemon(min_speed=120)
+print(f"Very fast Pokemon: {[p.name for p in fast_pokemon[:5]]}")
+
+# Get all moves of a specific type (case-insensitive)
 all_moves = dex.get_all_moves()
-electric_moves = [m for m in all_moves if m.type == "Electric"]
+electric_moves = [m for m in all_moves if m.type.lower() == "electric"]
 print(f"Electric moves count: {len(electric_moves)}")
 print(f"First 5 Electric moves: {[m.name for m in electric_moves[:5]]}")
 ```

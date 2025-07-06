@@ -27,6 +27,7 @@ Examples:
   localdex ability lightningrod
   localdex list-pokemon --generation 1
   localdex export --format json --output pokemon_data.json
+  localdex demo
         """
     )
     
@@ -89,6 +90,10 @@ Examples:
     stats_parser = subparsers.add_parser("stats", help="Show data statistics")
     stats_parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
     
+    # Demo command
+    demo_parser = subparsers.add_parser("demo", help="Run the LocalDex demo")
+    demo_parser.add_argument("--quiet", action="store_true", help="Suppress output (for testing)")
+    
     args = parser.parse_args()
     
     if not args.command:
@@ -116,6 +121,8 @@ Examples:
             return handle_export_command(dex, args)
         elif args.command == "stats":
             return handle_stats_command(dex, args)
+        elif args.command == "demo":
+            return handle_demo_command(dex, args)
         else:
             print(f"Unknown command: {args.command}")
             return 1
@@ -368,6 +375,64 @@ def handle_stats_command(dex: LocalDex, args) -> int:
         
     except Exception as e:
         print(f"Error getting stats: {e}", file=sys.stderr)
+        return 1
+
+
+def handle_demo_command(dex: LocalDex, args) -> int:
+    """Handle the demo command."""
+    try:
+        if not args.quiet:
+            print("=== LocalDex Demo ===\n")
+        
+        # Get Pokemon by name
+        pikachu = dex.get_pokemon("pikachu")
+        if not args.quiet:
+            print(f"{pikachu.name} - {pikachu.types}")
+        
+        # Get Pokemon by ID
+        charizard = dex.get_pokemon_by_id(6)
+        if not args.quiet:
+            print(f"{charizard.name} - HP: {charizard.base_stats.hp}")
+        
+        # Get Pokemon stats
+        bulbasaur = dex.get_pokemon("bulbasaur")
+        if not args.quiet:
+            print(f"{bulbasaur.name} - Attack: {bulbasaur.base_stats.attack}, Speed: {bulbasaur.base_stats.speed}")
+        
+        # Get moves
+        thunderbolt = dex.get_move("thunderbolt")
+        if not args.quiet:
+            print(f"{thunderbolt.name} - Power: {thunderbolt.base_power}, Type: {thunderbolt.type}")
+        
+        # Get abilities (note: use dashes in names like "lightning-rod")
+        lightning_rod = dex.get_ability("lightning-rod")
+        if not args.quiet:
+            print(f"{lightning_rod.name} - {lightning_rod.description}")
+        
+        # Search Pokemon by type (case-insensitive)
+        fire_types = dex.search_pokemon(type="fire")
+        if not args.quiet:
+            print(f"Fire type Pokemon: {[p.name for p in fire_types[:5]]}")
+        
+        # Search Pokemon by stat
+        fast_pokemon = dex.search_pokemon(min_speed=120)
+        if not args.quiet:
+            print(f"Very fast Pokemon: {[p.name for p in fast_pokemon[:5]]}")
+        
+        # Get all moves of a specific type (case-insensitive)
+        all_moves = dex.get_all_moves()
+        electric_moves = [m for m in all_moves if m.type.lower() == "electric"]
+        if not args.quiet:
+            print(f"Electric moves count: {len(electric_moves)}")
+            print(f"First 5 Electric moves: {[m.name for m in electric_moves[:5]]}")
+        
+        if not args.quiet:
+            print("\n=== Demo completed successfully! ===")
+        
+        return 0
+        
+    except Exception as e:
+        print(f"Error running demo: {e}", file=sys.stderr)
         return 1
 
 

@@ -76,7 +76,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -e ".[sprites]"
+        pip install -e "."
         
     - name: Download and update data
       run: |
@@ -144,7 +144,7 @@ jobs:
         
     - name: Download data for build
       run: |
-        pip install -e ".[sprites]"
+        pip install -e "."
         python -m localdex.download_data --output localdex/data
         
     - name: Build package

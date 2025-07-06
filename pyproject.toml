@@ -44,10 +44,7 @@ gen8 = []  # Generation 8 data
 gen9 = []  # Generation 9 data
 
 # Additional data sets
-sprites = [
-    "pillow>=9.0.0",
-    "selenium>=4.0.0",
-]  # Pokemon sprites and images
+sprites = []  # Pokemon sprites and images
 competitive = []  # Competitive battle data
 learnsets = []  # Detailed move learnsets
 items = []  # Item data
@@ -66,8 +63,12 @@ dev = [
     "isort>=5.0.0",
     "mypy>=1.0.0",
     "flake8>=5.0.0",
-]
 
+]
+build = [
+    "pillow>=9.0.0",
+    "selenium>=4.0.0",
+]
 [project.urls]
 Homepage = "https://github.com/colefoster/localdex"
 Documentation = "https://localdex.readthedocs.io/"

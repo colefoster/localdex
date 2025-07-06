@@ -328,4 +328,60 @@ LocalDex uses data from:
 - [Pokemon Showdown](https://github.com/smogon/pokemon-showdown)
 - [PokeAPI](https://pokeapi.co/) (for initial data collection)
 
+## Sprite Downloading and Usage
+
+LocalDex can download and manage Pokémon and item sprites directly from Pokémon Showdown. This feature allows you to access local sprite images for use in your applications. The sprite extraction process uses parallel processing for significantly improved performance.
+
+### Downloading Sprites
+
+```python
+from localdex import LocalDex
+
+# Initialize with default parallel processing (8 workers)
+dex = LocalDex()
+
+# Download and extract all Pokémon and item sprites (requires internet for first run)
+dex.download_all_sprites()
+
+# Or customize the number of worker threads for parallel processing
+dex_fast = LocalDex(sprite_max_workers=16)  # More workers for faster processing
+dex_lightweight = LocalDex(sprite_max_workers=4)  # Fewer workers for lower resource usage
+```
+
+### Accessing Sprite Paths
+
+```python
+# Get the local file path to a Pokémon sprite
+sprite_path = dex.get_pokemon_sprite_path("Pikachu")
+print(sprite_path)  # e.g., /path/to/data/sprites/pokemon/pikachu.png
+
+# Get the local file path to an item sprite
+item_sprite_path = dex.get_item_sprite_path("Leftovers")
+print(item_sprite_path)  # e.g., /path/to/data/sprites/items/leftovers.png
+```
+
+### Listing Available Sprites
+
+```python
+# List all available Pokémon sprites
+pokemon_sprites = dex.list_available_sprites("pokemon")
+print(pokemon_sprites)
+
+# List all available item sprites
+item_sprites = dex.list_available_sprites("items")
+print(item_sprites)
+```
+
+### Accessing Sprite Metadata
+
+```python
+# Get metadata for all Pokémon sprites
+pokemon_meta = dex.get_sprite_metadata("pokemon")
+print(pokemon_meta["Pikachu"])
+
+# Get metadata for all item sprites
+item_meta = dex.get_sprite_metadata("items")
+print(item_meta["Leftovers"])
+```
+
 

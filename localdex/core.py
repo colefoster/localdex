@@ -422,11 +422,11 @@ class LocalDex:
         base_stats_data = data.get("baseStats", {})
         base_stats = BaseStats(
             hp=base_stats_data.get("hp", 0),
-            attack=base_stats_data.get("atk", 0),
-            defense=base_stats_data.get("def", 0),
-            special_attack=base_stats_data.get("spa", 0),
-            special_defense=base_stats_data.get("spd", 0),
-            speed=base_stats_data.get("spe", 0)
+            attack=base_stats_data.get("attack", base_stats_data.get("atk", 0)),
+            defense=base_stats_data.get("defense", base_stats_data.get("def", 0)),
+            special_attack=base_stats_data.get("special_attack", base_stats_data.get("spa", 0)),
+            special_defense=base_stats_data.get("special_defense", base_stats_data.get("spd", 0)),
+            speed=base_stats_data.get("speed", base_stats_data.get("spe", 0))
         )
         
         # Create Pokemon object
@@ -501,9 +501,9 @@ class LocalDex:
         """Create an Ability object from raw data."""
         return Ability(
             name=data.get("name", ""),
-            description=data.get("desc"),
-            short_description=data.get("shortDesc"),
-            generation=data.get("gen"),
+            description=data.get("description", data.get("desc", "")),
+            short_description=data.get("short_description", data.get("shortDesc", "")),
+            generation=data.get("generation", data.get("gen")),
             rating=data.get("rating"),
             num=data.get("num"),
             effect=data.get("effect"),

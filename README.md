@@ -90,17 +90,29 @@ print(f"{pikachu.name} - {pikachu.types}")
 charizard = dex.get_pokemon_by_id(6)
 print(f"{charizard.name} - HP: {charizard.base_stats.hp}")
 
-# Search Pokemon
-fire_types = dex.search_pokemon(type="Fire")
-print(f"Fire type Pokemon: {[p.name for p in fire_types]}")
+# Get Pokemon stats
+bulbasaur = dex.get_pokemon("bulbasaur")
+print(f"{bulbasaur.name} - Attack: {bulbasaur.base_stats.attack}, Speed: {bulbasaur.base_stats.speed}")
 
 # Get moves
 thunderbolt = dex.get_move("thunderbolt")
-print(f"{thunderbolt.name} - Power: {thunderbolt.base_power}")
+print(f"{thunderbolt.name} - Power: {thunderbolt.base_power}, Type: {thunderbolt.type}")
 
-# Get abilities
-lightning_rod = dex.get_ability("lightningrod")
-print(f"{lightning_rod.name} - {lightning_rod.description}")
+# Get abilities (note: use dashes in names like "lightning-rod")
+lightning_rod = dex.get_ability("lightning-rod")
+print(f"{lightning_rod.name} - {lightning_rod.short_description}")
+
+# Get all Pokemon of a specific type (basic example)
+all_pokemon = dex.get_all_pokemon()
+fire_pokemon = [p for p in all_pokemon if "Fire" in p.types]
+print(f"Fire type Pokemon count: {len(fire_pokemon)}")
+print(f"First 5 Fire Pokemon: {[p.name for p in fire_pokemon[:5]]}")
+
+# Get all moves of a specific type
+all_moves = dex.get_all_moves()
+electric_moves = [m for m in all_moves if m.type == "Electric"]
+print(f"Electric moves count: {len(electric_moves)}")
+print(f"First 5 Electric moves: {[m.name for m in electric_moves[:5]]}")
 ```
 
 ## API Reference

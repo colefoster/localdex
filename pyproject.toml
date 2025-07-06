@@ -44,7 +44,10 @@ gen8 = []  # Generation 8 data
 gen9 = []  # Generation 9 data
 
 # Additional data sets
-sprites = []  # Pokemon sprites and images
+sprites = [
+    "pillow>=9.0.0",
+    "selenium>=4.0.0",
+]  # Pokemon sprites and images
 competitive = []  # Competitive battle data
 learnsets = []  # Detailed move learnsets
 items = []  # Item data
@@ -63,8 +66,6 @@ dev = [
     "isort>=5.0.0",
     "mypy>=1.0.0",
     "flake8>=5.0.0",
-    "pillow>=9.0.0",
-    "selenium>=4.0.0",
 ]
 
 [project.urls]

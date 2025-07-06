@@ -21,13 +21,7 @@ import requests
 import time
 from pathlib import Path
 from typing import Dict, List, Any, Tuple, Optional, Set, Union
-from PIL import Image
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+# PIL and Selenium imports will be done at function level to make them truly optional
 
 from .exceptions import DataLoadError
 
@@ -163,8 +157,12 @@ class SpriteDownloader:
             
             # Verify the existing image
             try:
+                from PIL import Image
                 img = Image.open(spritesheet_path)
                 self._update_status(f"Spritesheet dimensions: {img.width}x{img.height}")
+            except ImportError:
+                self._update_status("PIL not available, skipping image verification")
+                return spritesheet_path
             except Exception as e:
                 self._update_status(f"Warning: Could not verify existing spritesheet image: {e}")
                 self._update_status("Will download a fresh copy...")
@@ -188,6 +186,7 @@ class SpriteDownloader:
             
             # Verify the downloaded image
             try:
+                from PIL import Image
                 img = Image.open(spritesheet_path)
                 self._update_status(f"Spritesheet dimensions: {img.width}x{img.height}")
             except Exception as e:
@@ -219,8 +218,12 @@ class SpriteDownloader:
             
             # Verify the existing image
             try:
+                from PIL import Image
                 img = Image.open(spritesheet_path)
                 self._update_status(f"Spritesheet dimensions: {img.width}x{img.height}")
+            except ImportError:
+                self._update_status("PIL not available, skipping image verification")
+                return spritesheet_path
             except Exception as e:
                 self._update_status(f"Warning: Could not verify existing spritesheet image: {e}")
                 self._update_status("Will download a fresh copy...")
@@ -244,6 +247,7 @@ class SpriteDownloader:
             
             # Verify the downloaded image
             try:
+                from PIL import Image
                 img = Image.open(spritesheet_path)
                 self._update_status(f"Spritesheet dimensions: {img.width}x{img.height}")
             except Exception as e:

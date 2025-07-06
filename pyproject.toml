@@ -65,12 +65,8 @@ dev = [
     "flake8>=5.0.0",
     "pillow>=9.0.0",
     "selenium>=4.0.0",
+]
 
-]
-build = [
-    "pillow>=9.0.0",
-    "selenium>=4.0.0",
-]
 [project.urls]
 Homepage = "https://github.com/colefoster/localdex"
 Documentation = "https://localdex.readthedocs.io/"

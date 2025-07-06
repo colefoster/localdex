@@ -402,19 +402,23 @@ class LocalDex:
     
     def get_all_pokemon(self) -> List[Pokemon]:
         """Get all Pokemon."""
-        return self.data_loader.load_all_pokemon()
+        pokemon_data_list = self.data_loader.load_all_pokemon()
+        return [self._create_pokemon_from_data(data) for data in pokemon_data_list]
     
     def get_all_moves(self) -> List[Move]:
         """Get all moves."""
-        return self.data_loader.load_all_moves()
+        move_data_list = self.data_loader.load_all_moves()
+        return [self._create_move_from_data(data) for data in move_data_list]
     
     def get_all_abilities(self) -> List[Ability]:
         """Get all abilities."""
-        return self.data_loader.load_all_abilities()
+        ability_data_list = self.data_loader.load_all_abilities()
+        return [self._create_ability_from_data(data) for data in ability_data_list]
     
     def get_all_items(self) -> List[Item]:
         """Get all items."""
-        return self.data_loader.load_all_items()
+        item_data_list = self.data_loader.load_all_items()
+        return [self._create_item_from_data(data) for data in item_data_list]
     
     def _create_pokemon_from_data(self, data: Dict[str, Any]) -> Pokemon:
         """Create a Pokemon object from raw data."""

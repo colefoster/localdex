@@ -210,7 +210,8 @@ class TestDataLoader:
     
     def test_load_nonexistent_data_directory(self):
         """Test loading data from a directory that doesn't exist."""
-        dex = LocalDex(data_dir="/nonexistent/path")
+        # Disable sprite downloader to avoid directory creation issues
+        dex = LocalDex(data_dir="/nonexistent/path", enable_sprite_downloader=False)
         # Should not raise an error, just return empty results
         assert dex.get_all_pokemon() == []
         assert dex.get_all_moves() == []

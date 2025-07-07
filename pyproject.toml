@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel", "pillow", "selenium"]
+requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -28,7 +28,7 @@ requires-python = ">=3.8"
 dependencies = [
     "requests",
     "typing-extensions",
-    "pillow"
+
 ]
 
 [project.optional-dependencies]
@@ -64,8 +64,6 @@ dev = [
     "isort>=5.0.0",
     "mypy>=1.0.0",
     "flake8>=5.0.0",
-    "pillow>=9.0.0",
-    "selenium>=4.0.0",
 ]
 
 [project.urls]
@@ -83,10 +81,7 @@ include = ["localdex*"]
 
 [tool.setuptools.package-data]
 localdex = [
-    "data/**/*.json",
-    "data/**/*.png",
-    "data/**/*.jpg",
-    "data/**/*.gif",
+    "data/*.json",
 ]
 
 [tool.black]

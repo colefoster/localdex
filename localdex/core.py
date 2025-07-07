@@ -19,7 +19,6 @@ from .exceptions import (
 )
 from .data_loader import DataLoader
 from .random_battles import RandomBattleSets
-from .sprite_downloader import SpriteDownloader
 
 
 class LocalDex:
@@ -31,7 +30,7 @@ class LocalDex:
     performance and comprehensive search capabilities.
     """
     
-    def __init__(self, data_path: Optional[str] = None, data_dir: Optional[str] = None, enable_caching: bool = True, enable_random_battles: bool = True, enable_sprite_downloader: bool = True, sprite_max_workers: int = 8):
+    def __init__(self, data_path: Optional[str] = None, data_dir: Optional[str] = None, enable_caching: bool = True, enable_random_battles: bool = True):
         """
         Initialize the LocalDex.
         
@@ -40,17 +39,14 @@ class LocalDex:
             data_dir: Alias for data_path for backward compatibility.
             enable_caching: Whether to enable caching for better performance.
             enable_random_battles: Whether to enable random battle sets functionality.
-            enable_sprite_downloader: Whether to enable sprite downloader functionality.
-            sprite_max_workers: Maximum number of worker threads for parallel sprite processing.
+
         """
         # Use data_dir if provided, otherwise use data_path
         final_data_path = data_dir if data_dir is not None else data_path
         self.data_loader = DataLoader(final_data_path)
         self.data_dir = final_data_path  # Store for backward compatibility
         self.enable_caching = enable_caching
-        
-        # Sprite downloader integration
-        self.sprite_downloader = SpriteDownloader(final_data_path, max_workers=sprite_max_workers) if enable_sprite_downloader else None
+
         
         # Initialize random battle sets
         self.random_battles = RandomBattleSets() if enable_random_battles else None
@@ -703,42 +699,4 @@ class LocalDex:
         if self.random_battles is not None:
             self.random_battles.cleanup_downloads()
     
-    def download_all_sprites(self):
-        """
-        Download and extract all sprites (Pokemon and items).
-        """
-        if not self.sprite_downloader:
-            raise RuntimeError("SpriteDownloader is not enabled.")
-        return self.sprite_downloader.download_all_sprites()
-
-    def get_pokemon_sprite_path(self, pokemon_name: str):
-        """
-        Get the path to a Pokemon sprite image.
-        """
-        if not self.sprite_downloader:
-            raise RuntimeError("SpriteDownloader is not enabled.")
-        return self.sprite_downloader.get_pokemon_sprite_path(pokemon_name)
-
-    def get_item_sprite_path(self, item_name: str):
-        """
-        Get the path to an item sprite image.
-        """
-        if not self.sprite_downloader:
-            raise RuntimeError("SpriteDownloader is not enabled.")
-        return self.sprite_downloader.get_item_sprite_path(item_name)
-
-    def get_sprite_metadata(self, sprite_type: str = "pokemon"):
-        """
-        Get sprite metadata for either 'pokemon' or 'items'.
-        """
-        if not self.sprite_downloader:
-            raise RuntimeError("SpriteDownloader is not enabled.")
-        return self.sprite_downloader.get_sprite_metadata(sprite_type)
-
-    def list_available_sprites(self, sprite_type: str = "pokemon"):
-        """
-        List all available sprites of a given type ('pokemon' or 'items').
-        """
-        if not self.sprite_downloader:
-            raise RuntimeError("SpriteDownloader is not enabled.")
-        return self.sprite_downloader.list_available_sprites(sprite_type) 
+    

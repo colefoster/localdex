@@ -82,6 +82,8 @@ include = ["localdex*"]
 [tool.setuptools.package-data]
 localdex = [
     "data/*.json",
+    "data/*/*.json",
+
 ]
 
 [tool.black]

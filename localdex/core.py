@@ -426,54 +426,38 @@ class LocalDex:
         base_stats_data = data.get("baseStats", {})
         base_stats = BaseStats(
             hp=base_stats_data.get("hp", 0),
-            attack=base_stats_data.get("attack", base_stats_data.get("atk", 0)),
-            defense=base_stats_data.get("defense", base_stats_data.get("def", 0)),
-            special_attack=base_stats_data.get("special_attack", base_stats_data.get("spa", 0)),
-            special_defense=base_stats_data.get("special_defense", base_stats_data.get("spd", 0)),
-            speed=base_stats_data.get("speed", base_stats_data.get("spe", 0))
+            attack=base_stats_data.get("attack", 0),
+            defense=base_stats_data.get("defense", 0),
+            special_attack=base_stats_data.get("special-attack", 0),
+            special_defense=base_stats_data.get("special-defense", 0),
+            speed=base_stats_data.get("speed", 0),
         )
-        
-        # Create Pokemon object
-        pokemon = Pokemon(
-            id=data.get("id", 0),
-            name=data.get("name", ""),
+        return Pokemon(
+            id=data["id"],
+            name=data["name"],
             types=data.get("types", []),
             base_stats=base_stats,
             height=data.get("height"),
             weight=data.get("weight"),
             color=data.get("color"),
-            evolutions=data.get("evolutions"),
+            abilities=data.get("abilities", {}),
+            moves=data.get("moves", []),
+            learnset=data.get("learnset", {}),
+            evolutions=data.get("evolutions", []),
             prevo=data.get("prevo"),
             evo_level=data.get("evoLevel"),
             evo_type=data.get("evoType"),
             evo_condition=data.get("evoCondition"),
             evo_item=data.get("evoItem"),
-            egg_groups=data.get("eggGroups"),
-            gender_ratio=data.get("genderRatio"),
+            egg_groups=data.get("eggGroups", []),
+            gender_ratio=data.get("genderRatio", {}),
             generation=data.get("generation"),
             description=data.get("description"),
             is_legendary=data.get("isLegendary", False),
             is_mythical=data.get("isMythical", False),
             is_ultra_beast=data.get("isUltraBeast", False),
-            random_battle_sets=data.get("randomBattleSets"),
-            metadata=data
+            metadata=data.get("metadata", {}),
         )
-        
-        # Add abilities
-        abilities_data = data.get("abilities", {})
-        for slot, ability_data in abilities_data.items():
-            if isinstance(ability_data, dict) and "data" in ability_data:
-                ability = self._create_ability_from_data(ability_data["data"])
-                pokemon.abilities[slot] = ability
-        
-        # Add moves
-        moves_data = data.get("moves", [])
-        for move_data in moves_data:
-            if isinstance(move_data, dict):
-                move = self._create_move_from_data(move_data)
-                pokemon.moves.append(move)
-        
-        return pokemon
     
     def _create_move_from_data(self, data: Dict[str, Any]) -> Move:
         """Create a Move object from raw data."""

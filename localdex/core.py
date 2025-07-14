@@ -169,7 +169,14 @@ class LocalDex:
         # Load from data
         pokemon_data = self.data_loader.load_pokemon_by_name(name)
         if not pokemon_data:
-            raise PokemonNotFoundError(name)
+
+            if ' ' in name:
+                name = name.replace(' ', '-')
+                pokemon_data = self.data_loader.load_pokemon_by_name(name)
+                if not pokemon_data:
+                    raise PokemonNotFoundError(name)
+            else:
+                raise PokemonNotFoundError(name)
         
         pokemon = self._create_pokemon_from_data(pokemon_data)
         

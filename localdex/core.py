@@ -18,7 +18,6 @@ from .exceptions import (
     ItemNotFoundError, DataLoadError, SearchError
 )
 from .data_loader import DataLoader
-from .random_battles import RandomBattleSets
 
 
 class LocalDex:
@@ -30,7 +29,7 @@ class LocalDex:
     performance and comprehensive search capabilities.
     """
     
-    def __init__(self, data_path: Optional[str] = None, data_dir: Optional[str] = None, enable_caching: bool = True, enable_random_battles: bool = True):
+    def __init__(self, data_path: Optional[str] = None, data_dir: Optional[str] = None, enable_caching: bool = True):
         """
         Initialize the LocalDex.
         
@@ -38,18 +37,12 @@ class LocalDex:
             data_path: Optional path to data directory. If None, uses package data.
             data_dir: Alias for data_path for backward compatibility.
             enable_caching: Whether to enable caching for better performance.
-            enable_random_battles: Whether to enable random battle sets functionality.
-
         """
         # Use data_dir if provided, otherwise use data_path
         final_data_path = data_dir if data_dir is not None else data_path
         self.data_loader = DataLoader(final_data_path)
         self.data_dir = final_data_path  # Store for backward compatibility
         self.enable_caching = enable_caching
-
-        
-        # Initialize random battle sets
-        self.random_battles = RandomBattleSets() if enable_random_battles else None
         
         # Initialize caches
         self._pokemon_cache: Dict[str, Pokemon] = {}
@@ -564,139 +557,5 @@ class LocalDex:
             "abilities": len(self._ability_cache),
             "items": len(self._item_cache)
         }
-    
-    # Random Battle Sets Methods
-    
-    def get_random_battle_sets(self, pokemon_name: str, generation: int = 9, force_refresh: bool = False) -> Optional[Dict[str, Any]]:
-        """
-        Get random battle sets for a specific Pokemon.
-        
-        Args:
-            pokemon_name: Name of the Pokemon (case-insensitive)
-            generation: Generation to get sets from (8 or 9)
-            force_refresh: If True, re-download data
-            
-        Returns:
-            Pokemon's random battle sets or None if not found
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        if generation == 9:
-            return self.random_battles.get_pokemon_gen9_sets(pokemon_name, force_refresh)
-        elif generation == 8:
-            return self.random_battles.get_pokemon_gen8_data(pokemon_name, force_refresh)
-        else:
-            raise ValueError(f"Generation {generation} is not supported. Use 8 or 9.")
-    
-    def get_all_random_battle_sets(self, generation: int = 9, force_refresh: bool = False) -> Dict[str, Any]:
-        """
-        Get all random battle sets for a generation.
-        
-        Args:
-            generation: Generation to get sets from (8 or 9)
-            force_refresh: If True, re-download data
-            
-        Returns:
-            Dictionary containing all random battle sets for the generation
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        if generation == 9:
-            return self.random_battles.get_gen9_sets(force_refresh)
-        elif generation == 8:
-            return self.random_battles.get_gen8_data(force_refresh)
-        else:
-            raise ValueError(f"Generation {generation} is not supported. Use 8 or 9.")
-    
-    def search_random_battle_pokemon_by_move(self, move_name: str, generation: int = 9, force_refresh: bool = False) -> List[str]:
-        """
-        Search for Pokemon that have a specific move in their random battle sets.
-        
-        Args:
-            move_name: Name of the move to search for (case-insensitive)
-            generation: Generation to search in (8 or 9)
-            force_refresh: If True, re-download data
-            
-        Returns:
-            List of Pokemon names that have the move
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        return self.random_battles.search_pokemon_by_move(move_name, generation, force_refresh)
-    
-    def search_random_battle_pokemon_by_ability(self, ability_name: str, generation: int = 9, force_refresh: bool = False) -> List[str]:
-        """
-        Search for Pokemon that have a specific ability in their random battle sets.
-        
-        Args:
-            ability_name: Name of the ability to search for (case-insensitive)
-            generation: Generation to search in (8 or 9)
-            force_refresh: If True, re-download data
-            
-        Returns:
-            List of Pokemon names that have the ability
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        return self.random_battles.search_pokemon_by_ability(ability_name, generation, force_refresh)
-    
-    def get_available_random_battle_generations(self) -> List[int]:
-        """
-        Get list of available generations for random battles.
-        
-        Returns:
-            List of generation numbers
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        return self.random_battles.get_available_generations()
-    
-    def get_random_battle_formats(self, generation: int) -> List[str]:
-        """
-        Get available formats for a specific generation.
-        
-        Args:
-            generation: Generation number
-            
-        Returns:
-            List of available format names
-            
-        Raises:
-            ValueError: If random battles are not enabled
-        """
-        if self.random_battles is None:
-            raise ValueError("Random battle sets are not enabled. Set enable_random_battles=True when initializing LocalDex.")
-        
-        return self.random_battles.get_generation_formats(generation)
-    
-    def clear_random_battle_cache(self) -> None:
-        """Clear random battle cache."""
-        if self.random_battles is not None:
-            self.random_battles.clear_cache()
-    
-    def cleanup_random_battle_downloads(self) -> None:
-        """Remove downloaded Pokemon Showdown repository."""
-        if self.random_battles is not None:
-            self.random_battles.cleanup_downloads()
     
     

@@ -4,7 +4,7 @@ Pokemon data models.
 This module contains the data structures for Pokemon and their base stats.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any
 from .ability import Ability
 from .move import Move
@@ -48,14 +48,14 @@ class Pokemon:
     color: Optional[str] = None
     
     # Abilities
-    abilities: Optional[Dict[str, Ability]] = None
+    abilities: Dict[str, Ability] = field(default_factory=dict)
     
     # Moves and learnsets
-    moves: Optional[List[Move]] = None
-    learnset: Optional[Dict[str, Any]] = None
+    moves: List[Move] = field(default_factory=list)
+    learnset: Dict[str, Any] = field(default_factory=dict)
     
     # Evolution information
-    evolutions: Optional[List[str]] = None
+    evolutions: List[str] = field(default_factory=list)
     prevo: Optional[str] = None
     evo_level: Optional[int] = None
     evo_type: Optional[str] = None
@@ -63,8 +63,8 @@ class Pokemon:
     evo_item: Optional[str] = None
     
     # Breeding information
-    egg_groups: Optional[List[str]] = None
-    gender_ratio: Optional[Dict[str, float]] = None
+    egg_groups: List[str] = field(default_factory=list)
+    gender_ratio: Dict[str, float] = field(default_factory=dict)
     
     # Game information
     generation: Optional[int] = None
@@ -73,11 +73,8 @@ class Pokemon:
     is_mythical: bool = False
     is_ultra_beast: bool = False
     
-    # Competitive data
-    random_battle_sets: Optional[Dict[str, Any]] = None
-    
     # Additional metadata
-    metadata: Optional[Dict[str, Any]] = None
+    metadata: Dict[str, Any] = field(default_factory=dict)
     
     def __post_init__(self):
         """Post-initialization processing."""

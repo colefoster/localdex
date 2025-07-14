@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localdex"
-version = "0.1.1a9"
+version = "0.1.21"
 description = "A local Pokemon data repository/Pokedex with fast offline access"
 readme = "README.md"
 license = {text = "MIT"}
@@ -45,15 +45,13 @@ gen8 = []  # Generation 8 data
 gen9 = []  # Generation 9 data
 
 # Additional data sets
-sprites = []  # Pokemon sprites and images
-competitive = []  # Competitive battle data
 learnsets = []  # Detailed move learnsets
 items = []  # Item data
 abilities = []  # Ability data
 
 # Full installation includes everything
 full = [
-    "localdex[gen1,gen2,gen3,gen4,gen5,gen6,gen7,gen8,gen9,sprites,competitive,learnsets,items,abilities]"
+    "localdex[gen1,gen2,gen3,gen4,gen5,gen6,gen7,gen8,gen9,learnsets,items,abilities]"
 ]
 
 # Development dependencies

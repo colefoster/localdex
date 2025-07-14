@@ -17,6 +17,46 @@ import threading
 
 from .exceptions import DataLoadError
 
+# --- BEGIN BASE_FORM_SOURCE mapping (from list_dash_species.py) ---
+BASE_FORM_SOURCE = {
+    "aegislash": "aegislash-shield",
+    "basculin": "basculin-red-striped",
+    "basculegion": "basculegion-male",
+    "darmanitan": "darmanitan-standard",
+    "deoxys": "deoxys-speed",
+    "dudunsparce": "dudunsparce-two-segment",
+    "eiscue": "eiscue-ice",
+    "enamorus": "enamorus-therian",
+    "giratina": "giratina-origin",
+    "gourgeist": "gourgeist-average",
+    "indeedee": "indeedee-male",
+    "keldeo": "keldeo-resolute",
+    "landorus": "landorus-therian",
+    "lycanroc": "lycanroc-midday",
+    "maushold": "maushold-family-of-three",
+    "meowstic": "meowstic-male",
+    "meloetta": "meloetta-aria",
+    "mimikyu": "mimikyu-disguised",
+    "minior": "minior-red-meteor",
+    "morpeko": "morpeko-full-belly",
+    "nidoran": "nidoran-f",
+    "oinkologne": "oinkologne-male",
+    "oricorio": "oricorio-baile",
+    "palafin": "palafin-zero",
+    "pumpkaboo": "pumpkaboo-average",
+    "shaymin": "shaymin-land",
+    "squawkabilly": "squawkabilly-white-plumage",
+    "tatsugiri": "tatsugiri-curly",
+    "thundurus": "thundurus-therian",
+    "toxtricity": "toxtricity-amped",
+    "tornadus": "tornadus-therian",
+    "urshifu": "urshifu-single-strike",
+    "wishiwashi": "wishiwashi-solo",
+    "wormadam": "wormadam-plant",
+    "zygarde": "zygarde-10",
+}
+# --- END BASE_FORM_SOURCE mapping ---
+
 
 class DataDownloader:
     """
@@ -113,6 +153,28 @@ class DataDownloader:
             futures = [executor.submit(download_and_save_pokemon, pokemon_info) for pokemon_info in pokemon_list]
             for future in as_completed(futures):
                 future.result()  # Wait for completion and handle any exceptions
+
+        # --- BEGIN: Add extra convenience mappings for base species ---
+        # For each base in BASE_FORM_SOURCE, if a file named after the base does not exist,
+        # copy the data from the mapped dash species file (if it exists). Avoid duplicates.
+        for base, dash_species in BASE_FORM_SOURCE.items():
+            base_file = self.pokemon_dir / f"{base}.json"
+            dash_file = self.pokemon_dir / f"{dash_species}.json"
+            if not base_file.exists() and dash_file.exists():
+                # Read dash species data
+                with open(dash_file, 'r', encoding='utf-8') as f:
+                    dash_data = json.load(f)
+                # Set the name to the base name for the new file
+                dash_data["name"] = base
+                # Write to base file
+                with open(base_file, 'w', encoding='utf-8') as f:
+                    json.dump(dash_data, f, indent=2, ensure_ascii=False)
+                print(f"[Convenience] Created {base}.json from {dash_species}.json")
+            elif base_file.exists():
+                print(f"[Convenience] {base}.json already exists, skipping.")
+            else:
+                print(f"[Convenience] Could not create {base}.json (source {dash_species}.json missing)")
+        # --- END: Add extra convenience mappings for base species ---
     
     def download_move_data(self, limit: Optional[int] = None) -> None:
         """

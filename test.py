@@ -2,4 +2,4 @@ from localdex import LocalDex
 
 if __name__ == "__main__":
     dex = LocalDex()
-    print(dex.get_pokemon('pikachu'))
+    print(dex.get_pokemon('florges-yellow'))

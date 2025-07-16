@@ -175,7 +175,10 @@ class LocalDex:
 
             if '-f' in name or '-m' in name:
                 name = name.replace('-f', '-female').replace('-m', '-male')
-            
+
+            if 'florges' in name:
+                name = 'florges'
+
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 
             if not pokemon_data:

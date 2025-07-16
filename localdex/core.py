@@ -172,16 +172,16 @@ class LocalDex:
 
             if ' ' in name:
                 name = name.replace(' ', '-')
-                pokemon_data = self.data_loader.load_pokemon_by_name(name)
 
             if '-f' in name or '-m' in name:
-                name = name.replace('-f', '').replace('-m', '')
-                pokemon_data = self.data_loader.load_pokemon_by_name(name)
+                name = name.replace('-f', '-female').replace('-m', '-male')
+            
+            pokemon_data = self.data_loader.load_pokemon_by_name(name)
 
             if not pokemon_data:
                 raise PokemonNotFoundError(name)
-            else:
-                raise PokemonNotFoundError(name)
+        else:
+            raise PokemonNotFoundError(name)
         
         pokemon = self._create_pokemon_from_data(pokemon_data)
         

@@ -180,8 +180,7 @@ class LocalDex:
 
             if not pokemon_data:
                 raise PokemonNotFoundError(name)
-        else:
-            raise PokemonNotFoundError(name)
+        
         
         pokemon = self._create_pokemon_from_data(pokemon_data)
         

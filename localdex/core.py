@@ -185,6 +185,16 @@ class LocalDex:
             if 'pikachu' in name.lower():
                 name = 'pikachu'
 
+            if 'ogerpon' in name.lower():
+                if 'cornerstone' in name.lower():
+                    name = 'ogerpon-cornerstone-mask'
+                elif 'wellspring' in name.lower():
+                    name = 'ogerpon-wellspring-mask'
+                elif 'hearthflame' in name.lower():
+                    name = 'ogerpon-hearthflame-mask'
+                else:
+                    name = 'ogerpon'
+
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 
             if not pokemon_data:

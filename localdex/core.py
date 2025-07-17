@@ -181,6 +181,9 @@ class LocalDex:
             
             if 'maushold' in name.lower():
                 name = 'maushold'
+            
+            if 'pikachu' in name.lower():
+                name = 'pikachu'
 
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 

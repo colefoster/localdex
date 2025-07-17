@@ -216,12 +216,12 @@ class LocalDex:
 
             if 'indeedee' in name.lower():
                 if 'f' in name.lower():
-                    name = 'indeedee-femaile'
+                    name = 'indeedee-female'
                 elif 'm' in name.lower():
                     name = 'indeedee-male'
                 else:
                     name = 'indeedee-female'
-                    
+
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 
             if not pokemon_data:

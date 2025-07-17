@@ -213,6 +213,8 @@ class LocalDex:
                     name = 'tauros-paldea-combat-breed'
                 else:
                     name = 'tauros-paldea-blaze-breed'
+            if 'arceus' in name.lower():
+                name = 'arceus'
 
             if 'indeedee' in name.lower():
                 if 'f' in name.lower():

@@ -194,6 +194,16 @@ class LocalDex:
                     name = 'ogerpon-hearthflame-mask'
                 else:
                     name = 'ogerpon'
+            
+            if 'squawkabilly' in name.lower():
+                if 'blue' in name.lower():
+                    name = 'squawkabilly-blue-plumage'
+                elif 'red' in name.lower():
+                    name = 'squawkabilly-red-plumage'
+                elif 'white' in name.lower():
+                    name = 'squawkabilly-white-plumage'
+                else:
+                    name = 'squawkabilly-white-plumage'
 
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 

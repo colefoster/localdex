@@ -204,6 +204,15 @@ class LocalDex:
                     name = 'squawkabilly-white-plumage'
                 else:
                     name = 'squawkabilly-white-plumage'
+            if 'tauros' in name.lower() and 'paldea' in name.lower():
+                if 'blaze' in name.lower():
+                    name = 'tauros-paldea-blaze-breed'
+                elif 'aqua' in name.lower():
+                    name = 'tauros-paldea-aqua-breed'
+                elif 'combat' in name.lower():
+                    name = 'tauros-paldea-combat-breed'
+                else:
+                    name = 'tauros-paldea-blaze-breed'
 
             pokemon_data = self.data_loader.load_pokemon_by_name(name)
 

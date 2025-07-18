@@ -18,6 +18,7 @@ from .exceptions import (
     ItemNotFoundError, DataLoadError, SearchError
 )
 from .data_loader import DataLoader
+from .name_normalizer import PokemonNameNormalizer
 
 
 class LocalDex:
@@ -169,63 +170,10 @@ class LocalDex:
         # Load from data
         pokemon_data = self.data_loader.load_pokemon_by_name(name)
         if not pokemon_data:
-
-            if ' ' in name:
-                name = name.replace(' ', '-')
-
-            if '-f' in name or '-m' in name:
-                name = name.replace('-f', '-female').replace('-m', '-male')
-
-            if 'florges' in name.lower():
-                name = 'florges'
+            # Try with normalized name
+            normalized_name = PokemonNameNormalizer.normalize_name(name)
+            pokemon_data = self.data_loader.load_pokemon_by_name(normalized_name)
             
-            if 'maushold' in name.lower():
-                name = 'maushold'
-            
-            if 'pikachu' in name.lower():
-                name = 'pikachu'
-
-            if 'ogerpon' in name.lower():
-                if 'cornerstone' in name.lower():
-                    name = 'ogerpon-cornerstone-mask'
-                elif 'wellspring' in name.lower():
-                    name = 'ogerpon-wellspring-mask'
-                elif 'hearthflame' in name.lower():
-                    name = 'ogerpon-hearthflame-mask'
-                else:
-                    name = 'ogerpon'
-            
-            if 'squawkabilly' in name.lower():
-                if 'blue' in name.lower():
-                    name = 'squawkabilly-blue-plumage'
-                elif 'red' in name.lower():
-                    name = 'squawkabilly-red-plumage'
-                elif 'white' in name.lower():
-                    name = 'squawkabilly-white-plumage'
-                else:
-                    name = 'squawkabilly-white-plumage'
-            if 'tauros' in name.lower() and 'paldea' in name.lower():
-                if 'blaze' in name.lower():
-                    name = 'tauros-paldea-blaze-breed'
-                elif 'aqua' in name.lower():
-                    name = 'tauros-paldea-aqua-breed'
-                elif 'combat' in name.lower():
-                    name = 'tauros-paldea-combat-breed'
-                else:
-                    name = 'tauros-paldea-blaze-breed'
-            if 'arceus' in name.lower():
-                name = 'arceus'
-
-            if 'indeedee' in name.lower():
-                if 'f' in name.lower():
-                    name = 'indeedee-female'
-                elif 'm' in name.lower():
-                    name = 'indeedee-male'
-                else:
-                    name = 'indeedee-female'
-
-            pokemon_data = self.data_loader.load_pokemon_by_name(name)
-
             if not pokemon_data:
                 raise PokemonNotFoundError(name)
         

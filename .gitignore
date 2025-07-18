@@ -12,3 +12,4 @@
 
 coverage.xml
 .coverage
+tests/test_name_normalizer.py

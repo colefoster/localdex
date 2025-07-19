@@ -65,11 +65,11 @@ class PokemonNameNormalizer:
             else:
                 return 'zacian'
         
-        if 'zamzenta' in name_lower:
+        if 'zamazenta' in name_lower:
             if 'crowned' in name_lower:
-                return 'zamzenta-crowned'
+                return 'zamazenta-crowned'
             else:
-                return 'zamzenta'
+                return 'zamazenta'
         
         if 'necrozma' in name_lower:
             if 'dawn' in name_lower:

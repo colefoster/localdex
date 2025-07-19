@@ -51,6 +51,25 @@ class PokemonNameNormalizer:
             Processed name
         """
         name_lower = name.lower()
+        if 'urshifu' in name_lower:
+            if 'single' in name_lower:
+                return 'urshifu-single-strike'
+            elif 'rapid' in name_lower:
+                return 'urshifu-rapid-strike'
+            else:
+                return 'urshifu-single-strike'
+        
+        if 'zacian' in name_lower:
+            if 'crowned' in name_lower:
+                return 'zacian-crowned'
+            else:
+                return 'zacian'
+        
+        if 'zamzenta' in name_lower:
+            if 'crowned' in name_lower:
+                return 'zamzenta-crowned'
+            else:
+                return 'zamzenta'
         
         if 'necrozma' in name_lower:
             if 'dawn' in name_lower:

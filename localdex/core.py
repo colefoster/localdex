@@ -436,8 +436,8 @@ class LocalDex:
             hp=base_stats_data.get("hp", 0),
             attack=base_stats_data.get("attack", 0),
             defense=base_stats_data.get("defense", 0),
-            special_attack=base_stats_data.get("special-attack", 0),
-            special_defense=base_stats_data.get("special-defense", 0),
+            special_attack=base_stats_data.get("special_attack", 0),
+            special_defense=base_stats_data.get("special_defense", 0),
             speed=base_stats_data.get("speed", 0),
         )
         return Pokemon(
@@ -511,7 +511,7 @@ class LocalDex:
         """Create an Item object from raw data."""
         return Item(
             name=data.get("name", ""),
-            description=data.get("desc"),
+            description=data.get("description", data.get("desc", "")),
             short_description=data.get("shortDesc"),
             generation=data.get("gen"),
             num=data.get("num"),

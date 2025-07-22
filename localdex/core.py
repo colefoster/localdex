@@ -625,6 +625,10 @@ class LocalDex:
         """
         Calculate HP EV from total HP stat using the reverse of the Pokemon HP formula.
         
+        If the target HP is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible HP value. For impossibly high HP values, returns 252 EVs.
+        For impossibly low HP values, returns 0 EVs.
+        
         Args:
             total_hp (int): Total HP stat value
             base_hp (int): Base HP stat
@@ -632,13 +636,22 @@ class LocalDex:
             level (int): Pokemon level (1-100)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         if level <= 0:
             raise ValueError("Level must be greater than 0")
         
-        # Instead of trying to reverse the formula exactly (which is complex due to floor operations),
-        # we'll find the EV that gives us the closest HP value
+        # Calculate the minimum and maximum possible HP values
+        min_hp = self.calculate_hp(base_hp, iv, 0, level)
+        max_hp = self.calculate_hp(base_hp, iv, 252, level)
+        
+        # If target HP is impossible, return the closest boundary
+        if total_hp <= min_hp:
+            return 0  # Return 0 EVs for impossibly low HP
+        elif total_hp >= max_hp:
+            return 252  # Return 252 EVs for impossibly high HP
+        
+        # Find the EV that gives us the closest HP value
         best_ev = 0
         best_diff = float('inf')
         
@@ -659,6 +672,10 @@ class LocalDex:
         """
         Calculate EV for other stats (Attack, Defense, Sp. Attack, Sp. Defense, Speed) using the reverse of the Pokemon stat formula.
         
+        If the target stat is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible stat value. For impossibly high stat values, returns 252 EVs.
+        For impossibly low stat values, returns 0 EVs.
+        
         Args:
             total_stat (int): Total stat value
             base_stat (int): Base stat value
@@ -667,15 +684,24 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         if level <= 0:
             raise ValueError("Level must be greater than 0")
         if nature_modifier <= 0:
             raise ValueError("Nature modifier must be greater than 0")
         
-        # Instead of trying to reverse the formula exactly (which is complex due to floor operations),
-        # we'll find the EV that gives us the closest stat value
+        # Calculate the minimum and maximum possible stat values
+        min_stat = self.calculate_other_stat(base_stat, iv, 0, level, nature_modifier)
+        max_stat = self.calculate_other_stat(base_stat, iv, 252, level, nature_modifier)
+        
+        # If target stat is impossible, return the closest boundary
+        if total_stat <= min_stat:
+            return 0  # Return 0 EVs for impossibly low stat
+        elif total_stat >= max_stat:
+            return 252  # Return 252 EVs for impossibly high stat
+        
+        # Find the EV that gives us the closest stat value
         best_ev = 0
         best_diff = float('inf')
         
@@ -696,6 +722,10 @@ class LocalDex:
         """
         Calculate Attack EV from total Attack stat.
         
+        If the target Attack is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Attack value. For impossibly high Attack values, returns 252 EVs.
+        For impossibly low Attack values, returns 0 EVs.
+        
         Args:
             total_attack (int): Total Attack stat value
             base_attack (int): Base Attack stat
@@ -704,13 +734,17 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         return self.calculate_other_stat_ev(total_attack, base_attack, iv, level, nature_modifier)
     
     def calculate_defense_ev(self, total_defense: int, base_defense: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Defense EV from total Defense stat.
+        
+        If the target Defense is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Defense value. For impossibly high Defense values, returns 252 EVs.
+        For impossibly low Defense values, returns 0 EVs.
         
         Args:
             total_defense (int): Total Defense stat value
@@ -720,13 +754,17 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         return self.calculate_other_stat_ev(total_defense, base_defense, iv, level, nature_modifier)
     
     def calculate_special_attack_ev(self, total_special_attack: int, base_special_attack: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Special Attack EV from total Special Attack stat.
+        
+        If the target Special Attack is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Special Attack value. For impossibly high Special Attack values, returns 252 EVs.
+        For impossibly low Special Attack values, returns 0 EVs.
         
         Args:
             total_special_attack (int): Total Special Attack stat value
@@ -736,13 +774,17 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         return self.calculate_other_stat_ev(total_special_attack, base_special_attack, iv, level, nature_modifier)
     
     def calculate_special_defense_ev(self, total_special_defense: int, base_special_defense: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Special Defense EV from total Special Defense stat.
+        
+        If the target Special Defense is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Special Defense value. For impossibly high Special Defense values, returns 252 EVs.
+        For impossibly low Special Defense values, returns 0 EVs.
         
         Args:
             total_special_defense (int): Total Special Defense stat value
@@ -752,13 +794,17 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         return self.calculate_other_stat_ev(total_special_defense, base_special_defense, iv, level, nature_modifier)
     
     def calculate_speed_ev(self, total_speed: int, base_speed: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Speed EV from total Speed stat.
+        
+        If the target Speed is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Speed value. For impossibly high Speed values, returns 252 EVs.
+        For impossibly low Speed values, returns 0 EVs.
         
         Args:
             total_speed (int): Total Speed stat value
@@ -768,13 +814,17 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         return self.calculate_other_stat_ev(total_speed, base_speed, iv, level, nature_modifier)
 
     def calculate_hp_ev_from_species(self, species: str, total_hp: int, iv: int, level: int = 100) -> int:
         """
         Calculate HP EV from total HP stat using species name.
+        
+        If the target HP is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible HP value. For impossibly high HP values, returns 252 EVs.
+        For impossibly low HP values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -783,7 +833,7 @@ class LocalDex:
             level (int): Pokemon level (1-100)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_hp_ev(total_hp, base_stats.hp, iv, level)
@@ -791,6 +841,10 @@ class LocalDex:
     def calculate_attack_ev_from_species(self, species: str, total_attack: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Attack EV from total Attack stat using species name.
+        
+        If the target Attack is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Attack value. For impossibly high Attack values, returns 252 EVs.
+        For impossibly low Attack values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -800,7 +854,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_attack_ev(total_attack, base_stats.attack, iv, level, nature_modifier)
@@ -808,6 +862,10 @@ class LocalDex:
     def calculate_defense_ev_from_species(self, species: str, total_defense: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Defense EV from total Defense stat using species name.
+        
+        If the target Defense is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Defense value. For impossibly high Defense values, returns 252 EVs.
+        For impossibly low Defense values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -817,7 +875,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_defense_ev(total_defense, base_stats.defense, iv, level, nature_modifier)
@@ -825,6 +883,10 @@ class LocalDex:
     def calculate_special_attack_ev_from_species(self, species: str, total_special_attack: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Special Attack EV from total Special Attack stat using species name.
+        
+        If the target Special Attack is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Special Attack value. For impossibly high Special Attack values, returns 252 EVs.
+        For impossibly low Special Attack values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -834,7 +896,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_special_attack_ev(total_special_attack, base_stats.special_attack, iv, level, nature_modifier)
@@ -842,6 +904,10 @@ class LocalDex:
     def calculate_special_defense_ev_from_species(self, species: str, total_special_defense: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Special Defense EV from total Special Defense stat using species name.
+        
+        If the target Special Defense is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Special Defense value. For impossibly high Special Defense values, returns 252 EVs.
+        For impossibly low Special Defense values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -851,7 +917,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_special_defense_ev(total_special_defense, base_stats.special_defense, iv, level, nature_modifier)
@@ -859,6 +925,10 @@ class LocalDex:
     def calculate_speed_ev_from_species(self, species: str, total_speed: int, iv: int, level: int = 100, nature_modifier: float = 1.0) -> int:
         """
         Calculate Speed EV from total Speed stat using species name.
+        
+        If the target Speed is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible Speed value. For impossibly high Speed values, returns 252 EVs.
+        For impossibly low Speed values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -868,7 +938,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            int: Required EV value (0-252)
+            int: Required EV value (0-252) - closest possible value if target is impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         return self.calculate_speed_ev(total_speed, base_stats.speed, iv, level, nature_modifier)
@@ -876,6 +946,10 @@ class LocalDex:
     def calculate_all_evs_from_species(self, species: str, stats: Dict[str, int], ivs: Dict[str, int], level: int = 100, nature_modifier: float = 1.0) -> Dict[str, int]:
         """
         Calculate all EV values for a Pokemon using species name and target stats.
+        
+        If any target stat is impossible to achieve with any EV value, returns the EV that
+        produces the closest possible stat value. For impossibly high stat values, returns 252 EVs.
+        For impossibly low stat values, returns 0 EVs.
         
         Args:
             species (str): Pokemon species name
@@ -885,7 +959,7 @@ class LocalDex:
             nature_modifier (float): Nature modifier (0.9 for hindering, 1.0 for neutral, 1.1 for beneficial)
         
         Returns:
-            Dict[str, int]: Dictionary of required EV values for each stat
+            Dict[str, int]: Dictionary of required EV values for each stat - closest possible values if targets are impossible
         """
         base_stats = self.get_base_stats_from_species(species)
         

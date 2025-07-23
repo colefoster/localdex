@@ -92,6 +92,14 @@ class PokemonNameNormalizer:
         # Pikachu forms
         if 'pikachu' in name_lower:
             return 'pikachu'
+            
+        if 'oinkologne' in name_lower:
+            if 'f' in name_lower:
+                return 'oinkologne-female'
+            elif 'm' in name_lower:
+                return 'oinkologne-male'
+            else:
+                return 'oinkologne-female'
         
         # Ogerpon forms
         if 'ogerpon' in name_lower:

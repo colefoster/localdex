@@ -98,7 +98,12 @@ class PokemonNameNormalizer:
                 return 'alcremie-gmax'
             else:
                 return 'alcremie'
+        if 'polteageist' in name_lower:
+            return 'polteageist'
 
+        if 'poltchageist' in name_lower:
+            return 'poltchageist'
+        
         if 'oinkologne' in name_lower:
             if 'f' in name_lower:
                 return 'oinkologne-female'

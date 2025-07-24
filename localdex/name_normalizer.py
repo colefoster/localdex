@@ -81,6 +81,24 @@ class PokemonNameNormalizer:
             else:
                 return 'necrozma'
 
+        #Oricorio forms
+        if 'oricorio' in name_lower:
+            if 'baile' in name_lower:
+                return 'oricorio-baile'
+            elif 'pa' in name_lower:
+                return 'oricorio-pau'
+            elif 'sensu' in name_lower:
+                return 'oricorio-sensu'
+            elif 'pom' in name_lower:
+                return 'oricorio-pom-pom'
+            else:
+                return 'oricorio-baile'
+        
+        if 'porygon-z' in name_lower:
+            return 'porygon-z'
+        
+        if 'porygon-z' in name_lower:
+            return 'porygon-z'
         # Florges forms
         if 'florges' in name_lower:
             return 'florges'

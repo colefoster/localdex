@@ -92,7 +92,13 @@ class PokemonNameNormalizer:
         # Pikachu forms
         if 'pikachu' in name_lower:
             return 'pikachu'
-            
+        
+        if 'alcremie' in name_lower:
+            if 'gmax' in name_lower:
+                return 'alcremie-gmax'
+            else:
+                return 'alcremie'
+
         if 'oinkologne' in name_lower:
             if 'f' in name_lower:
                 return 'oinkologne-female'

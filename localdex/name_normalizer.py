@@ -80,7 +80,8 @@ class PokemonNameNormalizer:
                 return 'necrozma-ultra'
             else:
                 return 'necrozma'
-
+        if 'sawsbuck' in name_lower:
+            return 'sawsbuck'
         #Oricorio forms
         if 'oricorio' in name_lower:
             if 'baile' in name_lower:

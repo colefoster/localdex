@@ -126,7 +126,15 @@ class PokemonNameNormalizer:
             return 'poltchageist'
         
         if 'sinistcha' in name_lower:
-            return 'sinistcha'
+            return 'sinistcha'  
+        
+        if 'meloetta' in name_lower:
+            if 'aria' in name_lower:
+                return 'meloetta-aria'
+            elif 'pirouette' in name_lower:
+                return 'meloetta-pirouette'
+            else:
+                return 'meloetta-aria'
         
         if 'sinistea' in name_lower:
             return 'sinistea'

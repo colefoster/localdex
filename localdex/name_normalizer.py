@@ -82,6 +82,8 @@ class PokemonNameNormalizer:
                 return 'necrozma'
         if 'sawsbuck' in name_lower:
             return 'sawsbuck'
+        if 'vivillon' in name_lower:
+            return 'vivillon'
         #Oricorio forms
         if 'oricorio' in name_lower:
             if 'baile' in name_lower:
@@ -122,6 +124,12 @@ class PokemonNameNormalizer:
 
         if 'poltchageist' in name_lower:
             return 'poltchageist'
+        
+        if 'sinistcha' in name_lower:
+            return 'sinistcha'
+        
+        if 'sinistea' in name_lower:
+            return 'sinistea'
         
         if 'oinkologne' in name_lower:
             if 'f' in name_lower:

@@ -173,7 +173,13 @@ class PokemonNameNormalizer:
                 return 'squawkabilly-white-plumage'
             else:
                 return 'squawkabilly-white-plumage'
-        
+        if 'basculegion' in name_lower:
+            if 'f' in name_lower:
+                return 'basculegion-female'
+            elif 'm' in name_lower:
+                return 'basculegion-male'
+            else:
+                return 'basculegion-female'
         # Tauros Paldea forms
         if 'tauros' in name_lower and 'paldea' in name_lower:
             if 'blaze' in name_lower:

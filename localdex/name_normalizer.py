@@ -127,7 +127,12 @@ class PokemonNameNormalizer:
         
         if 'sinistcha' in name_lower:
             return 'sinistcha'  
-        
+        if 'meowstic' in name_lower:
+            if 'f' in name_lower:
+                return 'meowstic-female'
+            else:
+                return 'meowstic-male'
+
         if 'meloetta' in name_lower:
             if 'aria' in name_lower:
                 return 'meloetta-aria'

@@ -64,7 +64,14 @@ class PokemonNameNormalizer:
                 return 'zacian-crowned'
             else:
                 return 'zacian'
-        
+        if 'cramorant' in name_lower:
+            if 'gulping' in name_lower:
+                return 'cramorant-gulping'
+            elif 'gorging' in name_lower:
+                return 'cramorant-gorging'
+            else:
+                return 'cramorant'
+
         if 'zamazenta' in name_lower:
             if 'crowned' in name_lower:
                 return 'zamazenta-crowned'

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localdex"
-version = "0.2.55"
+version = "0.3.0"
 description = "A local Pokemon data repository/Pokedex with fast offline access"
 readme = "README.md"
 license = {text = "MIT"}

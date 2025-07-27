@@ -180,6 +180,8 @@ class PokemonNameNormalizer:
                 return 'basculegion-male'
             else:
                 return 'basculegion-female'
+        if 'gastrodon' in name_lower:
+            return 'gastrodon'
         # Tauros Paldea forms
         if 'tauros' in name_lower and 'paldea' in name_lower:
             if 'blaze' in name_lower:

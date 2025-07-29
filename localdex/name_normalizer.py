@@ -29,7 +29,16 @@ class PokemonNameNormalizer:
         """
         # Handle spaces and hyphens
         if ' ' in name:
+            name = name.strip()
+            name = name.replace("   ","-")
+            name = name.replace("  ", "-")
             name = name.replace(' ', '-')
+            name = name.replace('---', '-')
+            name = name.replace('--', '-')
+            name = name.replace('- -', '-')
+            name = name.replace(' - ', '-')
+            name = name.replace(' -', '-')
+            name = name.replace('- ', '-')
 
         
 
@@ -133,8 +142,10 @@ class PokemonNameNormalizer:
                 return 'deoxys-defense'
             elif 'speed' in name_lower:
                 return 'deoxys-speed'
-            else:
+            elif 'normal' in name_lower:
                 return 'deoxys-normal'
+            else:
+                return 'deoxys'
         
         # Dialga forms
         if 'dialga' in name_lower:

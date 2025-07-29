@@ -73,9 +73,10 @@ class LocalDex:
             for pokemon in all_pokemon:
                 # Index by type
                 for pokemon_type in pokemon.types:
-                    if pokemon_type not in self._pokemon_by_type:
-                        self._pokemon_by_type[pokemon_type] = set()
-                    self._pokemon_by_type[pokemon_type].add(pokemon.name.lower())
+                    type_key = pokemon_type.lower()
+                    if type_key not in self._pokemon_by_type:
+                        self._pokemon_by_type[type_key] = set()
+                    self._pokemon_by_type[type_key].add(pokemon.name.lower())
                 
                 # Index by generation
                 if pokemon.generation:
@@ -514,7 +515,7 @@ class LocalDex:
             name=data.get("name", ""),
             description=data.get("description", data.get("desc", "")),
             short_description=data.get("shortDesc"),
-            generation=data.get("gen"),
+            generation=data.get("generation", data.get("gen")),
             num=data.get("num"),
             spritenum=data.get("spritenum"),
             fling=data.get("fling"),

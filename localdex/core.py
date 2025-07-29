@@ -20,6 +20,7 @@ from .exceptions import (
 )
 from .data_loader import DataLoader
 from .name_normalizer import PokemonNameNormalizer
+from .stat_guesser import BattleStatGuesser, PokemonSet, battle_stat_optimizer
 
 
 class LocalDex:
@@ -555,3 +556,42 @@ class LocalDex:
         """Access to stat calculation functionality."""
         from .stat_calculator import StatCalculator
         return StatCalculator(self)
+    
+    def create_stat_guesser(self, format_id: str) -> BattleStatGuesser:
+        """
+        Create a BattleStatGuesser instance for the specified format.
+        
+        Args:
+            format_id: The format ID (e.g., "gen9ou", "gen8ou", etc.)
+            
+        Returns:
+            BattleStatGuesser instance configured for the format
+        """
+        return BattleStatGuesser(format_id, self)
+    
+    def guess_pokemon_stats(self, pokemon_set: PokemonSet, format_id: str = "gen9ou") -> Dict[str, Any]:
+        """
+        Guess the role and EV spread for a Pokemon set.
+        
+        Args:
+            pokemon_set: The Pokemon set to analyze
+            format_id: The format ID (default: "gen9ou")
+            
+        Returns:
+            Dictionary containing role, EVs, plus/minus stats, and move information
+        """
+        guesser = self.create_stat_guesser(format_id)
+        return guesser.guess(pokemon_set)
+    
+    def optimize_pokemon_stats(self, pokemon_set: PokemonSet, format_id: str = "gen9ou") -> Optional[Dict[str, Any]]:
+        """
+        Optimize a Pokemon's EV spread and nature.
+        
+        Args:
+            pokemon_set: The Pokemon set to optimize
+            format_id: The format ID (default: "gen9ou")
+            
+        Returns:
+            Optimized spread or None if no optimization is possible
+        """
+        return battle_stat_optimizer(pokemon_set, format_id, self)

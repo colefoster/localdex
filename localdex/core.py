@@ -203,7 +203,7 @@ class LocalDex:
         Raises:
             MoveNotFoundError: If move is not found
         """
-        name_lower = name.lower()
+        name_lower = name.lower().replace(" ", "").replace("-", "")
         
         # Check cache first
         if self.enable_caching and name_lower in self._move_cache:

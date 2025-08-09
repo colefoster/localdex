@@ -105,7 +105,7 @@ class DataLoader:
                     with open(file_path, 'r', encoding='utf-8') as f:
                         move_data = json.load(f)
                     
-                    move_name = move_data.get("name", "").lower()
+                    move_name = move_data.get("name", "").lower().replace(" ", "").replace("-", "")
                     if move_name:
                         self._move_data[move_name] = move_data
                         

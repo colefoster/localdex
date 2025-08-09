@@ -596,3 +596,15 @@ class LocalDex:
             Optimized spread or None if no optimization is possible
         """
         return battle_stat_optimizer(pokemon_set, format_id, self)
+
+    def get_move_max_pp(self, move_name: str) -> int:
+        """
+        Get the maximum PP of a move.
+        
+        Args:
+            move_name: The name of the move
+            
+        Returns:
+            The maximum PP of the move
+        """
+        return int(self.get_move(move_name).pp * 8/5)

@@ -40,7 +40,7 @@ print(f"Charizard's type: {charizard.types}")
 
 # Get move information
 thunderbolt = dex.get_move("Thunderbolt")
-print(f"Thunderbolt power: {thunderbolt.power}")
+print(f"Thunderbolt power: {thunderbolt.base_power}")
 ```
 
 ## Command Line Usage
